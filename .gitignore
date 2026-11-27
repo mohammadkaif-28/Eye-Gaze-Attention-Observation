@@ -13,3 +13,5 @@ runs/
 *.pth
 *.mp4
 *.avi
+
+gaze-training-code.zip

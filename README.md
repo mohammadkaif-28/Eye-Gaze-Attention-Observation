@@ -1,206 +1,275 @@
 # Eye Gaze & Visual Attention Observation
 
-Local desktop research prototype for coarse gaze observation, timestamped intervals,
-source-video review and separate therapist annotations. Built around the supplied
-Saachivya Medical problem statement. No cloud processing during analysis.
+**A desktop research prototype for coarse gaze estimation, timestamped observations and video-assisted review.**
 
-## Progress as of 18 November 2026
+**Developer:** MD Kaif  
+**Progress updated:** 27 November 2026  
+**Stage:** Desktop prototype built; Columbia eye-crop model trained; webcam calibration and application integration in progress.
 
-The desktop prototype supports coarse directional gaze observations, timestamped intervals, video review and export. The local sessions folder contains eight MP4 recordings and a SQLite database. These files document local trials. Direction accuracy still needs a labelled comparison.
+## Project overview
 
-| Milestone | Current evidence | Next check |
-| --- | --- | --- |
-| Landmark baseline | Webcam recordings and local session storage exist. The app supports a heuristic mode without a trained checkpoint. | Run a scripted left, right, centre and face-away sequence. Compare predicted intervals with timestamped labels. |
-| Review and export | Timeline review, separate annotations, and JSON/CSV export are implemented. | Follow the manual acceptance checklist and record pass/fail results. |
-| CPU training | Gaze360 preprocessing, training and evaluation scripts are present. Earlier builds reported passing core and synthetic training tests. | Obtain the authorised dataset, inspect the split report and train the custom GazeNet. |
-| Evaluation | Real-data angular error and room-level direction accuracy are pending. | Report held-out angular error in degrees and separately report direction results on labelled room recordings. |
+The project aims to estimate where a visible participant is looking in a room and
+record coarse directions over time. The desktop workflow supports webcam/video
+input, quality checks, timestamped intervals, session summaries and separate human
+review annotations. The current model-development focus is **up, center and down**;
+the baseline application also exposes left, right and towards-camera labels.
 
-Keep recordings, individual observations, datasets and model weights local. Share aggregate findings and reproducible code changes in commits.
+The intended output is an observation aid. Gaze direction alone does not establish
+attention, eye contact, engagement or a diagnosis. Person/object target attribution
+and clinical validation are outside the completed work.
 
-## 1. Windows setup
+## Progress at a glance
 
-Use Python 3.12 for this project, even if your system Python is 3.14. Open PowerShell
-in this folder. `uv` is an external environment manager; do not run `python -m uv`
-inside a venv that does not contain it.
+| Workstream | Status | Work completed | Remaining work |
+| --- | --- | --- | --- |
+| Environment | Completed locally | Python 3.12 environment, application dependencies and face-landmarker asset installed | Maintain reproducible dependency/configuration records |
+| Desktop application | Implemented; initial use tested | PySide6 interface, webcam/video analysis, local recording and session summaries | Complete the manual acceptance checklist |
+| Landmark baseline | Implemented and exercised | Coarse directions, quality gates and explicit unavailable intervals | Reduce unstable estimates and investigate capture gaps |
+| Review and export | Implemented | Timestamped timeline, JSON/CSV export, SQLite storage and separate reviewer annotations | Verify all review, reopen and export workflows end to end |
+| Columbia experiments | Training completed | Compared face-crop and eye-crop approaches using Kaggle GPU training | Archive notebooks, split definitions and full experiment reports |
+| Eye-crop checkpoint | Available locally | `models/columbia_eye_best.pt`; checkpoint validation mean angular error **7.92 degrees** | Evaluate on an independent held-out test set |
+| Webcam calibration | Implemented in a separate test script | Center-reference calibration, relative-pitch display, eye-crop preview and CSV logging | Resolve inconsistent direction ordering and calibration drift |
+| Eye-crop GUI integration | Pending | Experimental script is separate from the desktop estimator | Share the correct crop, calibration and direction rules with the main app |
+| Gaze360 | Access pending at last update | Access requested; preprocessing/training/evaluation scripts prepared | Obtain authorised data, verify its layout, preprocess, train and evaluate |
+| Final validation | Pending | Initial local trials and automated core/synthetic checks performed | Multi-person evaluation, performance measurements and acceptance report |
 
-```powershell
-# Only if uv is not already installed:
-python -m pip install uv
+## Work completed and development decisions
 
-.\setup.ps1
-.\.venv\Scripts\python.exe scripts/doctor.py
-.\run.ps1
+### 1. Built the desktop observation workflow
+
+- Implemented webcam and saved-video input with a PySide6 interface.
+- Added local session recording, timestamped observations and SQLite persistence.
+- Added per-direction duration summaries and explicit unavailable time.
+- Implemented playback review, separate human annotations, and JSON/CSV export.
+- Added checks for missing/multiple faces, poor lighting, blur, unreliable pose and
+  eye visibility. Unreliable frames are not automatically treated as looking away.
+- Fixed the observed recording encoder issue by matching the MPEG4 codec and frame
+  time bases to millisecond timestamps.
+
+### 2. Tested the landmark baseline
+
+Early webcam tests showed useful horizontal responses, but upward gaze was often
+reported as towards-camera or right. This motivated a trained-model experiment
+instead of treating the heuristic output as established accuracy.
+
+One initial 22.938-second session contained 17.586 seconds of analysable output and
+5.352 seconds of unavailable output: **76.7% tracking coverage**. Coverage measures
+how much time received a valid estimate; it does not measure prediction correctness.
+
+### 3. Used Columbia while awaiting Gaze360
+
+Rather than blocking development on dataset approval, experiments continued with
+the Columbia Gaze Dataset. Training was run on Kaggle GPU resources; the local
+8 GB RAM, CPU-only laptop was used for application development and webcam testing.
+
+The first experiment used face crops. The next focused the model input on the eye
+region to improve sensitivity to vertical gaze. Both use this project's lightweight
+single-frame `GazeNet`, which predicts a normalised 3D gaze vector.
+
+### 4. Trained the eye-crop model
+
+The experimental crop uses approximately **6%-94% of face-box width** and
+**22%-53% of face-box height**, resized to **128 x 128**. The trained checkpoint was
+downloaded from the Kaggle eye-crop run and saved as `columbia_eye_best.pt`.
+
+### 5. Added a controlled webcam calibration test
+
+`scripts/eye_pitch_test.py` loads the eye-crop checkpoint, detects a frontal face
+with an OpenCV Haar cascade and displays the actual model input. It collects a
+three-second center reference, then prompts repeated center/up/center/down holds.
+Each prompted hold collects two seconds of predictions after pressing Space.
+
+```text
+center_reference = median(predicted pitch during center calibration)
+relative_pitch = predicted_pitch - center_reference
 ```
 
-Setup creates an isolated Python 3.12 environment, installs app/training dependencies,
-and downloads Google's MediaPipe face-landmarker asset. It does not download Gaze360
-or start training. Internet is needed for setup only. If script execution is blocked,
-run the equivalent commands manually without changing machine security policy:
+The CSV records the **requested target** and median relative pitch for each hold.
+It does not currently export an independently predicted direction class. A row
+labelled `UP` means the participant was prompted to look up, not that the model
+successfully classified the sample as up.
+
+## Experimental results
+
+### Columbia model evaluation
+
+| Measurement | Face-crop baseline | Eye-crop checkpoint |
+| --- | ---: | ---: |
+| Reported validation mean angular error | Approximately 12.06 degrees | **7.92 degrees** |
+| Validation median angular error | Not retained in the comparison summary | **7.81 degrees** |
+| Validation 90th-percentile angular error | Not retained in the comparison summary | **12.60 degrees** |
+| Validation sample count | To be recorded with the original run | **168** |
+| Selected checkpoint epoch | To be recorded with the original run | **13** |
+
+The eye-crop values above were verified from the locally saved checkpoint metadata
+on 27 November 2026. The face-crop comparison value comes from the earlier experiment
+summary; its original run configuration and split manifest still need to be archived.
+The two reported means differ by approximately **4.14 degrees**, or **34.3% relative
+error reduction**. Confirm identical evaluation samples before treating this as a
+fully controlled comparison. These are validation results, not final test accuracy.
+
+A separate earlier face-crop frontal test reported 183 samples with mean/median/P90
+angular errors of 12.106/11.801/17.872 degrees. That test is a different result set
+and should not be substituted for the validation baseline in the table.
+
+### Latest available local webcam CSV
+
+The saved retest `eye_pitch_20261123_113801.csv` contains 17 prompted holds: four
+complete center/up/center/down rounds and one additional center hold.
+
+| Prompted target | Holds | Median relative pitch | Range |
+| --- | ---: | ---: | ---: |
+| Center | 9 | +1.011 degrees | -0.799 to +3.199 degrees |
+| Up | 4 | +0.379 degrees | -0.648 to +1.698 degrees |
+| Down | 4 | +1.237 degrees | +0.473 to +3.765 degrees |
+
+These values overlap, and down has a larger median pitch than up in this recording.
+They do not yet support a stable positive-up/negative-down decision rule. Earlier
+qualitative tests appeared promising, but the saved retest shows that calibration,
+crop alignment, coordinate signs and head movement need further investigation.
+The cause is not established by this CSV alone.
+
+**Current conclusion:** eye-crop dataset validation improved, while reliable
+webcam up/center/down classification remains under validation. No webcam accuracy
+percentage or final five-direction accuracy is claimed.
+
+## Architecture and integration status
+
+| Path | Current processing | Output |
+| --- | --- | --- |
+| Desktop application (`main.py`) | MediaPipe face/eye landmarks and quality checks; heuristic or optional checkpoint inference | Coarse direction intervals, summary, recording and review |
+| Eye-crop experiment (`scripts/eye_pitch_test.py`) | Haar face detection, eye-region crop, trained GazeNet, center calibration | Relative pitch, prompted targets and local CSV |
+| Training/evaluation | Prepared image manifests, GazeNet, cosine-vector loss and angular-error evaluation | Checkpoints and metrics |
+
+**Integration gap:** the inspected desktop estimator still passes a full face crop
+to its trained predictor. The separate test script uses the eye crop and center
+calibration. Selecting the Columbia eye-crop checkpoint in the existing GUI alone
+does not reproduce the experimental pipeline. Crop geometry, detector behaviour,
+pitch conventions and calibrated labels must be aligned before that integration
+can be marked complete.
+
+## Repository guide
+
+| File or directory | Purpose |
+| --- | --- |
+| `main.py` | Desktop application entry point |
+| `gaze/ui.py` | Interface, recording and session review |
+| `gaze/vision.py` | MediaPipe estimator and observation quality checks |
+| `gaze/core.py` | Timeline construction and summaries |
+| `gaze/storage.py` | Local session persistence and exports |
+| `gaze/video.py` | Video/camera frame timing |
+| `gaze/learning.py` | GazeNet, checkpoint loading and angular-error utilities |
+| `scripts/eye_pitch_test.py` | Standalone calibrated eye-crop webcam experiment |
+| `scripts/preprocess_gaze360.py` | Preprocessing for the expected official Gaze360 layout |
+| `scripts/train.py` / `scripts/evaluate.py` | Training, resume and evaluation |
+| `scripts/download_model.py` / `scripts/doctor.py` | Face-landmarker download and environment checks |
+| `tests/` | Automated checks and manual acceptance checklist |
+| `models/` | Local model assets; weights are excluded from Git |
+| `sessions/` | Local recordings, observations and experimental CSVs; excluded from Git |
+
+This guide reflects the inspected local project. The Columbia Kaggle notebook,
+preprocessing code and experiment manifests still need to be added for complete
+training reproducibility. The Gaze360 preprocessor is not a Columbia preprocessor.
+
+## Run locally
+
+### Set up Python 3.12
+
+Run these commands from the project directory in PowerShell. If the environment
+already exists, reuse it rather than recreating it.
 
 ```powershell
+# Install uv only if it is not already available.
+python -m pip install uv
 uv venv --python 3.12 .venv
-uv pip install --python .venv/Scripts/python.exe -r requirements-training.txt
-.\.venv\Scripts\python.exe scripts/download_model.py
+uv pip install --python .venv\Scripts\python.exe -r requirements-training.txt
+.\.venv\Scripts\python.exe scripts\download_model.py
+.\.venv\Scripts\python.exe scripts\doctor.py
+```
+
+These manual commands also avoid the unsigned `setup.ps1` execution-policy issue.
+For download timeouts, set `$env:UV_HTTP_TIMEOUT = "120"` and retry the install.
+The MediaPipe `.task` asset detects landmarks; it is separate from the trained gaze
+checkpoint. A missing `train.csv` before dataset preparation is expected.
+
+### Launch the desktop baseline
+
+```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-The face-landmarker model is separate from your gaze model. It detects face/eye
-landmarks and supplies quality gates for both inference modes.
+Confirm permission to process the participant's session. Leave the optional trained
+model field blank to use the landmark baseline. Direction labels use the unmirrored
+viewer image; image-left is not the participant's anatomical left.
 
-## 2. Dataset preparation (after you download it)
+### Run the eye-crop experiment
 
-Obtain the official Gaze360 dataset through its authorised distribution. This
-project does not bundle it or bypass access restrictions. Expected extracted layout:
-
-```text
-data/raw/gaze360/metadata.mat
-data/raw/gaze360/imgs/<recording>/head/<six-digit-person>/<six-digit-frame>.jpg
-```
-
-The input is the official `metadata.mat` plus head-crop JPEGs, not an unrelated
-CSV-only or restructured mirror. Point `--root` to the directory containing
-`metadata.mat` (it may be on another drive):
+Place the compatible checkpoint at `models/columbia_eye_best.pt`, then run:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/preprocess_gaze360.py --root "D:\Datasets\gaze360" --output data/processed
+.\.venv\Scripts\python.exe scripts\eye_pitch_test.py
 ```
 
-Preprocessing projects each official face box into its head crop, resizes it to
-128×128, normalizes finite 3D gaze vectors, checks eye annotations, preserves
-official train/val/test membership, and rejects duplicate or cross-split identities.
-Rear-facing samples and samples without usable face/eye annotations are excluded.
-Missing/corrupt files are listed in `preprocessing_report.json`; inspect that report
-before training. All three splits must be nonempty. An existing nonempty output
-directory is rejected to prevent stale-data mixing.
+The current script expects the project under
+`~/Desktop/Eye-Gaze-Attention-Observation` and uses camera index 0. Making both
+configurable is pending. Face the camera with front lighting; press Space to start
+each hold and Q to exit. Inspect the eye-crop preview and the generated
+`sessions/eye_pitch_*.csv`. The script does not yet implement the desktop quality
+gates or a validated three-class direction threshold.
 
-This is a **visible-eye frontal subset**, not the full official benchmark.
-Face-box differences between dataset annotations and MediaPipe at inference create
-a domain gap. Validate with representative camera recordings after training.
-
-## 3. Train on CPU
-
-```powershell
-.\.venv\Scripts\python.exe scripts/train.py --data data/processed --output runs/gaze360 --epochs 30 --batch-size 32 --threads 4
-```
-
-The custom `GazeNet` is a small single-frame CNN trained from scratch with cosine
-vector loss. It is NOT a reproduction of the original temporal Gaze360 network and
-cannot load that network's `.pth.tar` weights. No pretrained weights are downloaded.
-Start with a smaller batch (8 or 16) if memory is constrained. Epoch time depends on
-your CPU and accepted dataset size; full training may take substantial time.
-
-Outputs: `best.pt`, `last.pt`, `config.json`, and `history.jsonl`. Validation mean
-angular error selects the best checkpoint. Early stopping defaults to five epochs
-without improvement. The test set is not used for model selection.
-
-Resume interrupted training in the same run directory:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/train.py --data data/processed --output runs/gaze360 --resume runs/gaze360/last.pt --epochs 50
-```
-
-`--epochs` is the total target, not additional epochs. Resume restores model,
-optimizer, CPU random state and loader random state from the last completed epoch.
-Changing dataset manifests is rejected. A new experiment needs a new output folder.
-
-Evaluate the selected model once on the held-out test subset:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/evaluate.py --data data/processed --checkpoint runs/gaze360/best.pt
-```
-
-The report contains mean/median/90th-percentile angular errors in degrees and sample
-count. Synthetic test metrics are not model accuracy results.
-
-## 4. Use the app
-
-1. Confirm consent and authority to process the video. Supply a shared session ID
-   if coordinating with other observation algorithms; otherwise one is generated.
-2. Optionally select your trained `best.pt`. Leaving this blank uses an uncalibrated
-   landmark/head-pose heuristic, clearly labelled in session metadata.
-3. Analyse a saved video or start the webcam. Live sessions record locally for
-   subsequent review. Stop safely before closing the app.
-4. Inspect summary metrics and click a timeline table row to jump to its video
-   interval. Use Play/pause to review surrounding evidence.
-5. Select a row and save an accepted/corrected/dismissed/annotated therapist review.
-   Original machine output remains unchanged.
-6. Export JSON for observations, summary, metadata and separate reviews. CSV exports
-   machine observation rows. Sessions can be reopened from the history selector.
-
-Directions use the unmirrored viewer image: left means image-left, not the child's
-anatomical left. Looking towards camera does not establish eye contact.
-
-CLI alternative:
-
-```powershell
-.\.venv\Scripts\python.exe scripts/analyze_video.py "D:\Videos\session.mp4" --consent-confirmed --session-id S-2026-0142 --checkpoint runs/gaze360/best.pt --output observations.json
-```
-
-## Behaviour and limitations
-
-- Bad lighting, blur, closed eyes, extreme pose, missing faces, multiple faces and
-  unreliable eye geometry produce unavailable/low-confidence observations. A
-  trained model never bypasses these gates. Heuristics cannot detect every occlusion
-  or reflection; validate false-valid cases manually.
-- A 150ms dwell confirms directions; brief unconfirmed changes remain unavailable.
-  Blink intervals remain unavailable and are not counted as looking away. Shifts
-  are not inferred across unavailable gaps.
-- Recorded files use presentation timestamps via PyAV. Live capture uses a
-  monotonic clock. Capture gaps exceeding 100ms become unavailable, not prolonged
-  gaze claims. Recording playback may visually hold a frame across those gaps;
-  the observation timeline marks the gap separately.
-- Confidence is heuristic **tracking quality**, not a calibrated probability that
-  the gaze prediction is correct. It is labelled High/Medium/Low.
-- Summaries divide direction time by analysable time only. Unavailable time remains
-  explicit; no attention score or diagnostic judgement is produced.
-- One participant must be visible. Multiple faces are conservatively excluded;
-  there is no person-identity selector or cross-person re-identification.
-- Optional person/toy target calibration is not implemented. The app reports coarse
-  directions only; it does not infer whom or what the child is looking at.
-- Video review currently decodes from the beginning to a clicked timestamp; long
-  recordings can take time to seek. Audio review is not implemented.
-
-## Storage and privacy
-
-SQLite lives in `sessions/observations.sqlite3`; webcam videos and error logs are
-also in `sessions/`. Saved input videos remain at their original paths. If moved,
-restore them to that path for evidence review. Deleting a session removes its database
-observations/reviews, not source videos. Delete recordings separately under your
-retention policy. Data is local but **not encrypted** by the app; use authorised OS
-accounts and suitable disk/access protection. No videos or datasets belong in Git.
-
-## Tests and troubleshooting
+### Run automated checks
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -m compileall -q gaze scripts tests main.py
 ```
 
-Automated tests cover interval denominators, missing gaps, blink continuity, shift
-timestamps, duration-weighted quality, review separation, exports, coordinate signs,
-official-format synthetic preprocessing, a synthetic train/resume cycle and errors.
-`tests/MANUAL_ACCEPTANCE.md` lists integration and real-video checks still required.
+The earlier prototype verification passed 11 core/synthetic tests covering timeline
+logic, storage, coordinates and a synthetic preprocessing/train/resume cycle. This
+is historical evidence, not a fresh test run for this documentation update. It does
+not validate the eye-crop webcam experiment. See `tests/MANUAL_ACCEPTANCE.md` for
+application-level checks.
 
-| Failure | Action |
-| --- | --- |
-| `No module named uv` inside venv | Use the standalone `uv` command and explicit `--python` path. |
-| `pypi.org` DNS error | Restore internet/DNS access and rerun setup. |
-| Missing face model | Run `scripts/download_model.py` with the project Python while online. |
-| Gaze360 HTTP 403 | Contact the official dataset maintainers; permission to use the dataset does not fix server denial. |
-| Empty preprocessing split | Check extraction root and rejection report; do not invent labels or random frame splits. |
-| Camera cannot open | Check camera index, Windows camera privacy permission and competing apps. |
-| Multiple faces / small face | Isolate the participant and improve camera framing. |
-| Unsupported checkpoint | Use this project's `best.pt`; original Gaze360 checkpoints are a different architecture. |
-| Missing video timestamps | Convert a working copy to a timestamped MP4 before analysis. |
+## Remaining work and acceptance criteria
 
-## Sources
+| Priority | Next task | Evidence required to mark complete |
+| --- | --- | --- |
+| P1 | Resolve vertical-gaze inconsistency | Repeat complete controlled trials; verify crop, pitch sign and within-round up/center/down separation |
+| P1 | Integrate the eye-crop pipeline into the desktop app | Shared preprocessing and calibration; matching predictions for the same input; correct labels in timeline/export |
+| P1 | Choose and validate direction thresholds | Tune on calibration/validation recordings, then report confusion matrix, per-class precision/recall and unavailable rate on separate tests |
+| P1 | Archive Columbia experiments | Notebook/preprocessing code, subject-level split manifests, seed, configuration and aggregate metrics committed |
+| P2 | Test generalisation | Separate participants, lighting, camera distances and head poses; record failures as well as successful cases |
+| P2 | Measure runtime behaviour | FPS, inference latency, capture gaps and memory measured on the target CPU laptop |
+| P2 | Complete application acceptance | Verify recording, playback, saved-video analysis, reviewer persistence, session reopening and both export formats |
+| P2 | Train/evaluate on Gaze360 when available | Authorised data, validated preprocessing, documented splits and independent test results |
+| P3 | Prepare the final demonstration | Reproducible setup, representative demo, results report and explicit limitations |
 
-- Requirements: supplied `PS1_Eye_Gaze_Visual_Attention.pdf`.
-- Dataset format/coordinates/splits: https://github.com/erkil1452/gaze360/blob/master/dataset/README.md
-- Official download: https://gaze360.csail.mit.edu/download.php
-- Dataset licence: https://github.com/erkil1452/gaze360/blob/master/LICENSE.md
-- Face model asset: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Work on calibration, integration and evaluation can continue while Gaze360 approval
+is pending. Gaze360 training is a planned experiment; improvement on the target
+camera must be measured rather than assumed.
 
-The official Gaze360 repository states non-commercial research use. Check its
-licence before using it for an organisation's deployment. A clinician must validate
-the observation protocol and outputs before any use in care decisions.
+## Known limitations
+
+- Current results are preliminary and do not establish room-wide reliability.
+- Eye-crop validation error is not interchangeable with webcam classification accuracy.
+- The latest CSV records prompted targets, not independently annotated gaze or
+  predicted class labels; it cannot directly provide a confusion matrix.
+- Face detection/crop differences between training and inference can affect results.
+- Calibration can drift with head/camera movement; robustness is not yet established.
+- The application handles one visible participant and does not identify a specific
+  person or determine which person/toy/object is being viewed.
+- Tracking quality is heuristic, not a calibrated probability of gaze correctness.
+- The model is a custom single-frame CNN, not the original temporal Gaze360 network;
+  original Gaze360 pretrained weights are not interchangeable with its checkpoints.
+- Audio review, calibrated target attribution and clinical validation are not complete.
+
+## Data handling and progress tracking
+
+Keep datasets, trained weights, raw observation exports, recordings and credentials
+out of Git. Share code, aggregate results, experiment settings and documentation.
+Local storage is not encrypted by the application. Follow the applicable dataset
+terms and obtain participant permission before recording or sharing a demo.
+
+For each update, record **what changed, how it was tested, what the results showed,
+and what remains unresolved**. Link commits and experiment reports from this README
+as they become available. This makes progress reviewable without relying on an
+unsupported overall completion percentage.

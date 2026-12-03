@@ -43,6 +43,11 @@ def saved_frames(path):
 
 
 def camera_frames(index, stopped):
+    """Capture on a high-resolution clock, with distinct millisecond frame times.
+
+    Buffered startup frames may arrive within one clock/encoder tick. Keep the
+    newest frame in that tick; never fabricate increasing times for duplicates.
+    """
     cap = cv2.VideoCapture(index)
     try:
         if not cap.isOpened():
@@ -53,18 +58,24 @@ def camera_frames(index, stopped):
         previous = None
         while not stopped():
             ok, image = cap.read()
-            captured = time.monotonic()
+            captured = time.perf_counter_ns()
             if not ok:
                 raise RuntimeError("Camera stopped delivering frames. The partial session can still be reviewed.")
             if origin is None:
                 origin = captured
-            start = captured-origin
+            current_ms = (captured-origin)//1_000_000
             if previous is not None:
-                t, old = previous
-                yield t, min(start,t+.1), old
-            previous = start,image
+                previous_ms, old = previous
+                if current_ms <= previous_ms:
+                    if current_ms == previous_ms:
+                        previous = current_ms,image
+                    continue
+                start = previous_ms/1000
+                yield start, min(current_ms/1000,start+.1), old
+            previous = current_ms,image
         if previous is not None:
-            t, old = previous
+            previous_ms, old = previous
+            t = previous_ms/1000
             yield t,t+1/30,old
     finally:
         cap.release()

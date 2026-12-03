@@ -85,7 +85,7 @@ class Timeline:
 
     def add(self, start, end, obs):
         if not all(math.isfinite(x) for x in (start, end)) or start < self.last_end-1e-6 or end <= start:
-            raise ValueError("Frame times must increase without overlap")
+            raise ValueError(f"Frame times must increase without overlap: start={start!r}, end={end!r}, previous_end={self.last_end!r}")
         if start > self.last_end + 1e-6:
             self._flush()
             self._append(self.last_end, start, Observation(reason="capture gap"))

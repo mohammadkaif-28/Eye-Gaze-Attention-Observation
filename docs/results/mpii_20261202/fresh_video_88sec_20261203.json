@@ -1,0 +1,154 @@
+{
+  "scope": "First fresh recording with fixed settings; sampled visual review, no full frame-level ground truth or angular accuracy claim. No settings changed.",
+  "source_report_sha256": "af2243fa305f1041ba8678c7781f8171cf9e8ec4fb9fa80530591aa68380a30b",
+  "interval_integrity_issues": [],
+  "rows": 49,
+  "processed_frames": 2641,
+  "total_seconds": 87.9790888888889,
+  "calibration_seconds": 5.0,
+  "observation_seconds": 82.9790888888889,
+  "available_seconds": 77.67908888888888,
+  "post_calibration_unavailable_seconds": 5.300000000000011,
+  "post_calibration_coverage_percent": 93.61284864540168,
+  "estimator_processing_fps_excludes_capture_encoding_display": 30.045176375426347,
+  "review_windows": [
+    {
+      "start": 5,
+      "end": 8,
+      "visual_review": "center-like",
+      "predicted_seconds": {
+        "towards camera": 3.0
+      }
+    },
+    {
+      "start": 17,
+      "end": 26,
+      "visual_review": "up",
+      "predicted_seconds": {
+        "up": 9.0
+      }
+    },
+    {
+      "start": 27,
+      "end": 33,
+      "visual_review": "center-like",
+      "predicted_seconds": {
+        "towards camera": 6.0
+      }
+    },
+    {
+      "start": 34,
+      "end": 38,
+      "visual_review": "User-confirmed intended down; very small eye opening in sampled frames",
+      "predicted_seconds": {
+        "down": 0.5,
+        "indeterminate": 3.5
+      },
+      "interpretation": "0.5 seconds down, 3.5 seconds unavailable; 87.5% unavailable within this 4-second window."
+    },
+    {
+      "start": 38,
+      "end": 47,
+      "visual_review": "down",
+      "predicted_seconds": {
+        "down": 8.899999999999999,
+        "indeterminate": 0.10000000000000142
+      }
+    },
+    {
+      "start": 48,
+      "end": 52,
+      "visual_review": "center-like",
+      "predicted_seconds": {
+        "towards camera": 4.0
+      }
+    },
+    {
+      "start": 54,
+      "end": 64,
+      "visual_review": "image-right",
+      "predicted_seconds": {
+        "right": 10.0
+      }
+    },
+    {
+      "start": 65,
+      "end": 69,
+      "visual_review": "center-like",
+      "predicted_seconds": {
+        "towards camera": 4.0
+      }
+    },
+    {
+      "start": 70,
+      "end": 77,
+      "visual_review": "image-left",
+      "predicted_seconds": {
+        "left": 7.0
+      }
+    },
+    {
+      "start": 78,
+      "end": 82,
+      "visual_review": "center-like",
+      "predicted_seconds": {
+        "towards camera": 4.0
+      }
+    },
+    {
+      "start": 82,
+      "end": 87.9790888888889,
+      "visual_review": "eye closure/reopening sequences",
+      "predicted_seconds": {
+        "towards camera": 3.8124222222222244,
+        "indeterminate": 1.36666666666666,
+        "down": 0.8000000000000114
+      }
+    }
+  ],
+  "findings": [
+    "Sustained up, image-right, image-left and center predictions align with sampled visual review. Horizontal directions are viewer-image coordinates, not assumed anatomical directions.",
+    "Down hold 38-47s includes 0.1s unavailable.",
+    "Four eye-closure/reopening sequences near 82-88s have 0.8s total down predictions following low-aperture rejection; apparent blink recovery artifacts.",
+    "No global accuracy percentage: no complete independently annotated labels.",
+    "User clarified 8-15s phone-screen gaze and 34-38s down gaze. Early center/down switching is not established misclassification; low-opening down interval is a confirmed coverage limitation. Overall coverage unchanged at 93.6%, not accuracy."
+  ],
+  "user_confirmed_intent": [
+    {
+      "start": 8,
+      "end": 15,
+      "intent": "Looking at phone screen, not camera lens",
+      "interpretation": "Not a lens-center ground-truth interval. Screen target angle relative to lens is unknown; mixed down/center predictions cannot be scored as correct or incorrect from intent alone."
+    },
+    {
+      "start": 34,
+      "end": 38,
+      "intent": "Looking down; not intentional eye closure",
+      "interpretation": "Unavailable for 3.5 of 4 seconds: a down-gaze coverage failure. Visually small eye opening triggered rejection; do not count as successful intentional-closure detection."
+    }
+  ],
+  "date": "2026-12-03",
+  "recording_alias": "fresh-fixed-settings-88s",
+  "settings": {
+    "architecture": "resnet18-v1",
+    "input_profile": "landmarks6-face-v1",
+    "direction_threshold_deg": 10.0,
+    "recorded_center_calibration_interval": [
+      0.0,
+      5.0
+    ],
+    "direction_convention": "unmirrored viewer image",
+    "eye_visibility_policy": {
+      "name": "trained-aperture-v1-experimental",
+      "experimental": true,
+      "min_eye_width_px": 12,
+      "min_opening_ratio": null,
+      "min_perpendicular_aperture_px": 2.5,
+      "min_perpendicular_aperture_ratio": 0.06,
+      "iris_geometry_gates": false
+    }
+  },
+  "whole_video_accuracy": null,
+  "ground_truth_angular_error": null,
+  "limitations": "Sampled visual review and participant-confirmed intent, not complete independent labels. Coverage is not accuracy. Source video and raw session export remain local."
+}

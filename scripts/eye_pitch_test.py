@@ -1,5 +1,5 @@
 import csv
-import math
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -7,19 +7,21 @@ from statistics import median
 
 import cv2
 import torch
-from PIL import Image
 
-project = Path.home() / "Desktop" / "Eye-Gaze-Attention-Observation"
+project = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project))
-from gaze.learning import TRANSFORM, load_checkpoint
+from gaze.learning import Predictor
 
 def main():
-    checkpoint = project / "models" / "columbia_eye_best.pt"
-    model, _ = load_checkpoint(checkpoint)
-    model.eval()
+    parser=argparse.ArgumentParser(description="Columbia pitch diagnostic; prompts are not verified ground truth")
+    parser.add_argument("--checkpoint",default=str(project/"models/columbia_eye_best.pt"))
+    parser.add_argument("--camera",type=int,default=0)
+    args=parser.parse_args()
+    predictor=Predictor(args.checkpoint,input_profile="columbia-eye-v1")
     torch.set_num_threads(2)
     detector = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    camera = cv2.VideoCapture(0)
+    if detector.empty(): raise RuntimeError("Haar detector unavailable")
+    camera = cv2.VideoCapture(args.camera)
     if not camera.isOpened():
         raise RuntimeError("Camera 0 unavailable. Close other camera apps and retry.")
     prompts = ["CALIBRATE CENTER"] + ["CENTER", "UP", "CENTER", "DOWN"] * 5
@@ -36,14 +38,12 @@ def main():
             faces = detector.detectMultiScale(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), 1.1, 5)
             pitch = None
             if len(faces) == 1:
-                x, y, w, h = faces[0]
-                crop = frame[int(y+.22*h):int(y+.53*h), int(x+.06*w):int(x+.94*w)]
-                crop = cv2.resize(crop, (128, 128), interpolation=cv2.INTER_AREA)
-                cv2.imshow("Model input - eye crop", crop)
-                rgb = Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
-                with torch.inference_mode():
-                    vx, vy, vz = model(TRANSFORM(rgb).unsqueeze(0))[0].tolist()
-                pitch = math.degrees(math.atan2(vy, math.hypot(vx, vz)))
+                try:
+                    _, angles, crop = predictor.predict_frame(frame,face_box=faces[0])
+                    pitch=angles[1]
+                    cv2.imshow("Model input - eye crop", crop)
+                except ValueError:
+                    pitch=None
             prompt = prompts[index]
             status = "Press SPACE when ready"
             if pitch is None:

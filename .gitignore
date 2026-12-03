@@ -15,3 +15,8 @@ runs/
 *.avi
 
 gaze-training-code.zip
+*.zip
+MPIIFaceGaze/
+
+# Raw GUI exports belong with private sessions, not aggregate experiment reports.
+/observations*.json

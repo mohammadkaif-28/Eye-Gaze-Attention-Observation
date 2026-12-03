@@ -1,0 +1,14 @@
+{
+  "checkpoint": "models/mpii_resnet18.pt (local, excluded from Git)",
+  "sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+  "desktop_code": "compatible",
+  "gui": "offscreen model selection passed; no camera opened",
+  "actual_landmarker_and_gaze_model": "one existing training image processed successfully",
+  "model_metadata": {
+    "input_profile": "landmarks6-face-v1",
+    "architecture": "resnet18-v1",
+    "direction_threshold_deg": 15,
+    "center_yaw_pitch_deg": null
+  },
+  "scope": "Integration smoke check only. Live camera/FPS and direction correctness remain untested."
+}

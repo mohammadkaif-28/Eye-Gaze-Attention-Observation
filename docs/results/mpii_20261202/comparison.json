@@ -1,0 +1,36 @@
+{
+  "selection_rule": "lowest validation mean angular error",
+  "candidates": [
+    {
+      "run": "gazenet",
+      "checkpoint": "/kaggle/working/mpii_runs/gazenet/best.pt",
+      "architecture": "gazenet-v1",
+      "epoch": 5,
+      "samples": 3665,
+      "mean_angular_error_deg": 9.034131195055673,
+      "median_angular_error_deg": 8.221536636352539,
+      "p90_angular_error_deg": 16.23349952697754
+    },
+    {
+      "run": "resnet18_imagenet",
+      "checkpoint": "/kaggle/working/mpii_runs/resnet18_imagenet/best.pt",
+      "architecture": "resnet18-v1",
+      "epoch": 6,
+      "samples": 3665,
+      "mean_angular_error_deg": 6.208542534080302,
+      "median_angular_error_deg": 5.695123195648193,
+      "p90_angular_error_deg": 11.09047050476074
+    }
+  ],
+  "selected": {
+    "run": "resnet18_imagenet",
+    "checkpoint": "/kaggle/working/mpii_runs/resnet18_imagenet/best.pt",
+    "architecture": "resnet18-v1",
+    "epoch": 6,
+    "samples": 3665,
+    "mean_angular_error_deg": 6.208542534080302,
+    "median_angular_error_deg": 5.695123195648193,
+    "p90_angular_error_deg": 11.09047050476074
+  },
+  "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90"
+}

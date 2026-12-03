@@ -1,0 +1,1233 @@
+{
+  "frozen_fresh_recording": {
+    "session_id": "S-20261202-225734-67f9ef",
+    "protocol": "Fresh recording evaluated with unchanged 10-degree threshold and preselected 0-5 second calibration",
+    "video_sha256": "0912cc5493973ca1009a742c37fee17840b1d287fdf45b82b14533e9700b294b",
+    "export_sha256": "44d8a5a8aefafa9e3828cafd24fb12f8d1ccf14c375e529bd6a08e95819f1a69",
+    "checkpoint_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+    "replay_exactly_matches_export": true,
+    "processed_frames": 1421,
+    "metadata": {
+      "input_profile": "landmarks6-face-v1",
+      "architecture": "resnet18-v1",
+      "direction_threshold_deg": 10.0,
+      "center_yaw_pitch_deg": [
+        -0.4128342731180448,
+        -10.525920377773108
+      ]
+    },
+    "total_seconds": 47.49106666666667,
+    "calibration_seconds": 5.032344444444444,
+    "post_calibration_seconds": 42.45872222222222,
+    "valid_seconds": 25.128577777777775,
+    "post_calibration_unavailable_seconds": 17.33014444444445,
+    "post_calibration_coverage_percent": 59.183546895874024,
+    "windows": [
+      {
+        "start": 0,
+        "end": 5,
+        "visual_candidate": "calibration",
+        "output_seconds": {
+          "indeterminate": 5.0
+        },
+        "frames": 150,
+        "eye_gate_counts": {},
+        "p10_median_p90": {
+          "eye1_width": [
+            36.75509599968646,
+            37.18981761395487,
+            37.464884918274606
+          ],
+          "eye2_width": [
+            35.57356347990675,
+            35.77282206332197,
+            36.05232889766749
+          ],
+          "eye1_opening_ratio": [
+            0.30096711848969365,
+            0.3042875959483295,
+            0.3091260998825232
+          ],
+          "eye2_opening_ratio": [
+            0.28773779881737593,
+            0.29133219127861826,
+            0.2947769321550413
+          ],
+          "relative_yaw_deg": [
+            0.016554058085091278,
+            0.4009953918293522,
+            0.7106855495138771
+          ],
+          "relative_pitch_deg": [
+            -0.675681485106676,
+            0.11720013001366247,
+            0.9421017638235185
+          ]
+        }
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "visual_candidate": "visibly up",
+        "output_seconds": {
+          "up": 4
+        },
+        "frames": 120,
+        "eye_gate_counts": {},
+        "p10_median_p90": {
+          "eye1_width": [
+            36.81044095682338,
+            37.0915142294367,
+            37.511465424129355
+          ],
+          "eye2_width": [
+            34.44874227922928,
+            35.039741916232614,
+            35.482505514388926
+          ],
+          "eye1_opening_ratio": [
+            0.3545141451969478,
+            0.36647053102247484,
+            0.37234456359547624
+          ],
+          "eye2_opening_ratio": [
+            0.3497552297168644,
+            0.35882938532842534,
+            0.36565670514420606
+          ],
+          "relative_yaw_deg": [
+            1.7512161376525626,
+            2.447550472686964,
+            3.302769680312486
+          ],
+          "relative_pitch_deg": [
+            18.964456705627548,
+            19.90080836176877,
+            20.71874336204429
+          ]
+        }
+      },
+      {
+        "start": 14,
+        "end": 18,
+        "visual_candidate": "visibly down, reduced eye opening",
+        "output_seconds": {
+          "indeterminate": 4
+        },
+        "frames": 119,
+        "eye_gate_counts": {
+          "eye_gate_rejected_frames": 119,
+          "opening_below_0_14": 119
+        },
+        "p10_median_p90": {
+          "eye1_width": [
+            36.79030795718373,
+            37.23470509089924,
+            37.5873144788473
+          ],
+          "eye2_width": [
+            34.91823378550074,
+            35.21072282048146,
+            35.5040978518701
+          ],
+          "eye1_opening_ratio": [
+            0.09984282389090338,
+            0.10778173595663518,
+            0.11883661434616945
+          ],
+          "eye2_opening_ratio": [
+            0.07752114469516054,
+            0.09038523393090464,
+            0.10471282925716285
+          ],
+          "relative_yaw_deg": null,
+          "relative_pitch_deg": null
+        }
+      },
+      {
+        "start": 20,
+        "end": 25,
+        "visual_candidate": "center-like",
+        "output_seconds": {
+          "towards camera": 5
+        },
+        "frames": 150,
+        "eye_gate_counts": {},
+        "p10_median_p90": {
+          "eye1_width": [
+            37.35519962904026,
+            37.60835375325366,
+            37.94069988817948
+          ],
+          "eye2_width": [
+            35.582558441072756,
+            35.78023178026074,
+            36.00855728924838
+          ],
+          "eye1_opening_ratio": [
+            0.306366536725324,
+            0.31066166034002574,
+            0.3164379175594358
+          ],
+          "eye2_opening_ratio": [
+            0.28911439258433563,
+            0.298179423371419,
+            0.3052557873931913
+          ],
+          "relative_yaw_deg": [
+            0.30224031825072917,
+            0.9377507981684273,
+            1.9610218407924773
+          ],
+          "relative_pitch_deg": [
+            0.705971289196769,
+            1.3576875586043053,
+            2.045643274919299
+          ]
+        }
+      },
+      {
+        "start": 27,
+        "end": 31,
+        "visual_candidate": "image-right with downward component; confirm intended label",
+        "output_seconds": {
+          "indeterminate": 4
+        },
+        "frames": 120,
+        "eye_gate_counts": {
+          "eye_gate_rejected_frames": 120,
+          "opening_below_0_14": 120
+        },
+        "p10_median_p90": {
+          "eye1_width": [
+            36.198905656593496,
+            36.652072880728454,
+            37.23211026400187
+          ],
+          "eye2_width": [
+            34.89581356027899,
+            35.13181179805909,
+            35.47212849763544
+          ],
+          "eye1_opening_ratio": [
+            0.12358966734822503,
+            0.13108859618014723,
+            0.13851544887791883
+          ],
+          "eye2_opening_ratio": [
+            0.091669644454692,
+            0.10655530179752547,
+            0.1228977081305955
+          ],
+          "relative_yaw_deg": null,
+          "relative_pitch_deg": null
+        }
+      },
+      {
+        "start": 33,
+        "end": 37,
+        "visual_candidate": "center-like",
+        "output_seconds": {
+          "towards camera": 4
+        },
+        "frames": 120,
+        "eye_gate_counts": {},
+        "p10_median_p90": {
+          "eye1_width": [
+            37.4190084715095,
+            37.623833115843176,
+            37.82156389145384
+          ],
+          "eye2_width": [
+            35.3103426074845,
+            35.470634710526454,
+            35.638222874270596
+          ],
+          "eye1_opening_ratio": [
+            0.3011458455932836,
+            0.30841110800458293,
+            0.31373369198199064
+          ],
+          "eye2_opening_ratio": [
+            0.2851806830875434,
+            0.29325433317962524,
+            0.30321405043007044
+          ],
+          "relative_yaw_deg": [
+            0.5224095914254973,
+            1.208597978535982,
+            1.7698782300246898
+          ],
+          "relative_pitch_deg": [
+            -0.6908197616556084,
+            0.48253622217917425,
+            1.1752391814761576
+          ]
+        }
+      },
+      {
+        "start": 38,
+        "end": 42,
+        "visual_candidate": "image-left/down or eye-hidden; confirm intended label",
+        "output_seconds": {
+          "indeterminate": 4
+        },
+        "frames": 120,
+        "eye_gate_counts": {
+          "eye_gate_rejected_frames": 120,
+          "opening_below_0_14": 120
+        },
+        "p10_median_p90": {
+          "eye1_width": [
+            39.27409719037478,
+            39.422161592287466,
+            39.58814720692303
+          ],
+          "eye2_width": [
+            37.03737642115337,
+            37.39087459480295,
+            37.55448713189491
+          ],
+          "eye1_opening_ratio": [
+            0.028059206999152406,
+            0.033359040220543146,
+            0.04025343110203051
+          ],
+          "eye2_opening_ratio": [
+            0.02254671790287308,
+            0.026630936132373474,
+            0.031207584711363784
+          ],
+          "relative_yaw_deg": null,
+          "relative_pitch_deg": null
+        }
+      },
+      {
+        "start": 43,
+        "end": 47,
+        "visual_candidate": "center-like",
+        "output_seconds": {
+          "towards camera": 4
+        },
+        "frames": 119,
+        "eye_gate_counts": {},
+        "p10_median_p90": {
+          "eye1_width": [
+            37.622859619377024,
+            37.87123914814719,
+            38.04060370473255
+          ],
+          "eye2_width": [
+            35.73784131708033,
+            35.908101296797035,
+            36.056722158206405
+          ],
+          "eye1_opening_ratio": [
+            0.31416785618028975,
+            0.3188793902170395,
+            0.3217876126778302
+          ],
+          "eye2_opening_ratio": [
+            0.29161398776203096,
+            0.29927388188010823,
+            0.30635270910278306
+          ],
+          "relative_yaw_deg": [
+            0.5083844639428665,
+            1.3397368079532022,
+            2.202538762582275
+          ],
+          "relative_pitch_deg": [
+            0.7608312818029898,
+            1.5820237451741725,
+            2.4266683965862326
+          ]
+        }
+      }
+    ],
+    "overall_accuracy": null,
+    "accuracy_note": "Visual inspection of sampled stable windows; no independently supplied per-frame labels or measured gaze vectors. Eye gate rejection is not proof that eyes are fully closed."
+  },
+  "user_clarification": "User confirmed intended right at about 26-32 seconds and intended left at about 37-42 seconds; this does not prove visibility or measured angular ground truth.",
+  "development_experiment": {
+    "scope": "Original frozen fresh-video result plus a development-only change evaluated after inspecting this video; not an independent accuracy estimate for the new policy.",
+    "original_session_id": "S-20261202-225734-67f9ef",
+    "results": {
+      "conservative-v1": {
+        "metadata": {
+          "input_profile": "landmarks6-face-v1",
+          "architecture": "resnet18-v1",
+          "direction_threshold_deg": 10,
+          "center_yaw_pitch_deg": [
+            -0.4128342731180448,
+            -10.525920377773108
+          ],
+          "eye_visibility_policy": {
+            "name": "conservative-v1",
+            "experimental": false,
+            "min_eye_width_px": 12,
+            "min_opening_ratio": 0.14,
+            "min_perpendicular_aperture_px": null,
+            "min_perpendicular_aperture_ratio": null,
+            "iris_geometry_gates": true
+          }
+        },
+        "summary_including_calibration": {
+          "total_duration": 47.49106666666667,
+          "analysable_duration": 25.128577777777775,
+          "unavailable_duration": 22.362488888888894,
+          "directions": {
+            "left": {
+              "seconds": 0.0,
+              "percent": 0.0
+            },
+            "right": {
+              "seconds": 0.16661111111110927,
+              "percent": 0.6630343849322434
+            },
+            "up": {
+              "seconds": 5.165677777777778,
+              "percent": 20.556984256968164
+            },
+            "down": {
+              "seconds": 0.9663444444444451,
+              "percent": 3.845599432607057
+            },
+            "towards camera": {
+              "seconds": 18.829944444444443,
+              "percent": 74.93438192549253
+            }
+          },
+          "gaze_shift_count": 3,
+          "gaze_shifts": [
+            {
+              "timestamp": "00:00:07.065",
+              "start_seconds": 7.065422222222222,
+              "from_direction": "towards camera",
+              "to_direction": "up"
+            },
+            {
+              "timestamp": "00:00:25.895",
+              "start_seconds": 25.895133333333334,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:47.291",
+              "start_seconds": 47.291133333333335,
+              "from_direction": "towards camera",
+              "to_direction": "down"
+            }
+          ],
+          "average_valid_interval": 2.792064197530864,
+          "median_valid_interval": 2.0330777777777778,
+          "confidence_note": "Heuristic tracking quality, not calibrated probability of gaze correctness"
+        },
+        "calibration_seconds": 5.032344444444444,
+        "post_calibration_seconds": 42.45872222222222,
+        "post_calibration_unavailable_seconds": 17.33014444444445,
+        "post_calibration_coverage_percent": 59.183546895874024,
+        "unavailable_reasons_seconds": {
+          "direction transition unconfirmed": 0.4000888888888934,
+          "eyes closed / blink or eyes not observable": 16.930055555555555
+        },
+        "intervals": [
+          {
+            "start": 0.0,
+            "end": 3.0327888888888888,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: Calibrating center: look at lens with head still for 3 seconds"
+          },
+          {
+            "start": 3.0327888888888888,
+            "end": 3.0661111111111112,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: Center calibration complete; scoring starts next frame"
+          },
+          {
+            "start": 3.0661111111111112,
+            "end": 5.032344444444444,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 5.032344444444444,
+            "end": 7.065422222222222,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8709608348354774,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 7.065422222222222,
+            "end": 12.2311,
+            "direction": "up",
+            "status": "valid",
+            "confidence": 0.8675471524883563,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 12.2311,
+            "end": 12.264422222222223,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 12.264422222222223,
+            "end": 12.8309,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.8565055466196992,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 12.8309,
+            "end": 12.997622222222223,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 12.997622222222223,
+            "end": 13.030944444444444,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 13.030944444444444,
+            "end": 19.063077777777778,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 19.063077777777778,
+            "end": 19.163044444444445,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 19.163044444444445,
+            "end": 25.895133333333334,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8507146744569589,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 25.895133333333334,
+            "end": 26.061744444444443,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.8567733036193805,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 26.061744444444443,
+            "end": 26.095066666666668,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 26.095066666666668,
+            "end": 26.1285,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 26.1285,
+            "end": 32.09395555555555,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 32.09395555555555,
+            "end": 32.1606,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 32.1606,
+            "end": 37.392966666666666,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8494536062222157,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 37.392966666666666,
+            "end": 37.52636666666667,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 37.52636666666667,
+            "end": 42.192144444444445,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 42.192144444444445,
+            "end": 42.39207777777778,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.8499176260780409,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 42.39207777777778,
+            "end": 42.45872222222222,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eyes closed / blink or eyes not observable"
+          },
+          {
+            "start": 42.45872222222222,
+            "end": 47.291133333333335,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8530713878749577,
+            "reason": "trained model; tracking quality is not model confidence"
+          },
+          {
+            "start": 47.291133333333335,
+            "end": 47.49106666666667,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.851778772854261,
+            "reason": "trained model; tracking quality is not model confidence"
+          }
+        ],
+        "windows": [
+          {
+            "start": 8,
+            "end": 12,
+            "reference": "up: visual review",
+            "output_seconds": {
+              "up": 4
+            }
+          },
+          {
+            "start": 14,
+            "end": 18,
+            "reference": "down: visual review",
+            "output_seconds": {
+              "indeterminate": 4
+            }
+          },
+          {
+            "start": 20,
+            "end": 25,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 5
+            }
+          },
+          {
+            "start": 27,
+            "end": 31,
+            "reference": "right: user confirmed intended direction",
+            "output_seconds": {
+              "indeterminate": 4
+            }
+          },
+          {
+            "start": 33,
+            "end": 37,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 4
+            }
+          },
+          {
+            "start": 38,
+            "end": 42,
+            "reference": "left: user confirmed intended direction, very low eye opening",
+            "output_seconds": {
+              "indeterminate": 4
+            }
+          },
+          {
+            "start": 43,
+            "end": 47,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 4
+            }
+          }
+        ],
+        "exact_match_to_original_export": true
+      },
+      "trained-aperture-v1-experimental": {
+        "metadata": {
+          "input_profile": "landmarks6-face-v1",
+          "architecture": "resnet18-v1",
+          "direction_threshold_deg": 10,
+          "center_yaw_pitch_deg": [
+            -0.4128342731180448,
+            -10.525920377773108
+          ],
+          "eye_visibility_policy": {
+            "name": "trained-aperture-v1-experimental",
+            "experimental": true,
+            "min_eye_width_px": 12,
+            "min_opening_ratio": null,
+            "min_perpendicular_aperture_px": 2.5,
+            "min_perpendicular_aperture_ratio": 0.06,
+            "iris_geometry_gates": false
+          }
+        },
+        "summary_including_calibration": {
+          "total_duration": 47.49106666666667,
+          "analysable_duration": 37.35975555555556,
+          "unavailable_duration": 10.13131111111111,
+          "directions": {
+            "left": {
+              "seconds": 0.0,
+              "percent": 0.0
+            },
+            "right": {
+              "seconds": 5.432299999999994,
+              "percent": 14.540512696668829
+            },
+            "up": {
+              "seconds": 5.165677777777778,
+              "percent": 13.826851115490285
+            },
+            "down": {
+              "seconds": 7.931833333333342,
+              "percent": 21.23095618636574
+            },
+            "towards camera": {
+              "seconds": 18.829944444444443,
+              "percent": 50.401680001475135
+            }
+          },
+          "gaze_shift_count": 7,
+          "gaze_shifts": [
+            {
+              "timestamp": "00:00:07.065",
+              "start_seconds": 7.065422222222222,
+              "from_direction": "towards camera",
+              "to_direction": "up"
+            },
+            {
+              "timestamp": "00:00:19.163",
+              "start_seconds": 19.163044444444445,
+              "from_direction": "down",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:25.895",
+              "start_seconds": 25.895133333333334,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:30.594",
+              "start_seconds": 30.59423333333333,
+              "from_direction": "right",
+              "to_direction": "down"
+            },
+            {
+              "timestamp": "00:00:30.761",
+              "start_seconds": 30.760955555555554,
+              "from_direction": "down",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:37.393",
+              "start_seconds": 37.392966666666666,
+              "from_direction": "towards camera",
+              "to_direction": "down"
+            },
+            {
+              "timestamp": "00:00:47.291",
+              "start_seconds": 47.291133333333335,
+              "from_direction": "towards camera",
+              "to_direction": "down"
+            }
+          ],
+          "average_valid_interval": 1.4943902222222223,
+          "median_valid_interval": 0.4333000000000027,
+          "confidence_note": "Heuristic tracking quality, not calibrated probability of gaze correctness"
+        },
+        "calibration_seconds": 5.032344444444444,
+        "post_calibration_seconds": 42.45872222222222,
+        "post_calibration_unavailable_seconds": 5.098966666666666,
+        "post_calibration_coverage_percent": 87.99076750360155,
+        "unavailable_reasons_seconds": {
+          "direction transition unconfirmed": 0.6664444444444495,
+          "eye opening too small; closed or occluded eyes cannot be estimated reliably": 4.432522222222216
+        },
+        "intervals": [
+          {
+            "start": 0.0,
+            "end": 3.0327888888888888,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: Calibrating center: look at lens with head still for 3 seconds"
+          },
+          {
+            "start": 3.0327888888888888,
+            "end": 3.0661111111111112,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: Center calibration complete; scoring starts next frame"
+          },
+          {
+            "start": 3.0661111111111112,
+            "end": 5.032344444444444,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "Selected center calibration interval; unscored: trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 5.032344444444444,
+            "end": 7.065422222222222,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8709608348354774,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 7.065422222222222,
+            "end": 12.2311,
+            "direction": "up",
+            "status": "valid",
+            "confidence": 0.8675471524883563,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 12.2311,
+            "end": 12.264422222222223,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 12.264422222222223,
+            "end": 14.064044444444445,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.7188849259150134,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 14.064044444444445,
+            "end": 14.097366666666666,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 14.097366666666666,
+            "end": 14.497344444444444,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.6499999999999999,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 14.497344444444444,
+            "end": 14.530666666666667,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 14.530666666666667,
+            "end": 14.797244444444445,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 14.797244444444445,
+            "end": 14.830566666666666,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 14.830566666666666,
+            "end": 19.163044444444445,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.6545120440070444,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 19.163044444444445,
+            "end": 25.895133333333334,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8507146744569589,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 25.895133333333334,
+            "end": 26.361755555555554,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.7388985960499154,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 26.361755555555554,
+            "end": 26.46172222222222,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 26.46172222222222,
+            "end": 26.595011111111113,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 26.595011111111113,
+            "end": 26.661655555555555,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 26.661655555555555,
+            "end": 27.294888888888888,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.6499999999999998,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 27.294888888888888,
+            "end": 27.328211111111113,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 27.328211111111113,
+            "end": 29.627777777777776,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.6500000000000002,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 29.627777777777776,
+            "end": 29.6611,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 29.6611,
+            "end": 30.161044444444446,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 30.161044444444446,
+            "end": 30.22768888888889,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 30.22768888888889,
+            "end": 30.360977777777777,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 30.360977777777777,
+            "end": 30.3943,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 30.3943,
+            "end": 30.460944444444443,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 30.460944444444443,
+            "end": 30.52758888888889,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 30.52758888888889,
+            "end": 30.59423333333333,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 30.59423333333333,
+            "end": 30.760955555555554,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 30.760955555555554,
+            "end": 31.794055555555556,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.6500000000000001,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 31.794055555555556,
+            "end": 31.827377777777777,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 31.827377777777777,
+            "end": 31.8607,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 31.8607,
+            "end": 31.894022222222222,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 31.894022222222222,
+            "end": 31.927344444444444,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 31.927344444444444,
+            "end": 31.99398888888889,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 31.99398888888889,
+            "end": 32.02731111111111,
+            "direction": "right",
+            "status": "valid",
+            "confidence": 0.65,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 32.02731111111111,
+            "end": 32.09395555555555,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 32.09395555555555,
+            "end": 32.1606,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 32.1606,
+            "end": 37.392966666666666,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8494536062222157,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 37.392966666666666,
+            "end": 37.82626666666667,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.7082340080901147,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 37.82626666666667,
+            "end": 42.05885555555555,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 42.05885555555555,
+            "end": 42.39207777777778,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.7699505756468238,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 42.39207777777778,
+            "end": 42.4254,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "eye opening too small; closed or occluded eyes cannot be estimated reliably"
+          },
+          {
+            "start": 42.4254,
+            "end": 42.45872222222222,
+            "direction": "indeterminate",
+            "status": "not observable",
+            "confidence": 0.0,
+            "reason": "direction transition unconfirmed"
+          },
+          {
+            "start": 42.45872222222222,
+            "end": 47.291133333333335,
+            "direction": "towards camera",
+            "status": "valid",
+            "confidence": 0.8530713878749577,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          },
+          {
+            "start": 47.291133333333335,
+            "end": 47.49106666666667,
+            "direction": "down",
+            "status": "valid",
+            "confidence": 0.851778772854261,
+            "reason": "trained model; tracking quality is not model confidence; experimental eye visibility"
+          }
+        ],
+        "windows": [
+          {
+            "start": 8,
+            "end": 12,
+            "reference": "up: visual review",
+            "output_seconds": {
+              "up": 4
+            }
+          },
+          {
+            "start": 14,
+            "end": 18,
+            "reference": "down: visual review",
+            "output_seconds": {
+              "down": 3.900033333333335,
+              "indeterminate": 0.0999666666666652
+            }
+          },
+          {
+            "start": 20,
+            "end": 25,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 5
+            }
+          },
+          {
+            "start": 27,
+            "end": 31,
+            "reference": "right: user confirmed intended direction",
+            "output_seconds": {
+              "right": 3.600022222222215,
+              "indeterminate": 0.2332555555555622,
+              "down": 0.16672222222222288
+            }
+          },
+          {
+            "start": 33,
+            "end": 37,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 4
+            }
+          },
+          {
+            "start": 38,
+            "end": 42,
+            "reference": "left: user confirmed intended direction, very low eye opening",
+            "output_seconds": {
+              "indeterminate": 4
+            }
+          },
+          {
+            "start": 43,
+            "end": 47,
+            "reference": "center-like: visual review",
+            "output_seconds": {
+              "towards camera": 4
+            }
+          }
+        ],
+        "exact_match_to_original_export": false
+      }
+    }
+  }
+}

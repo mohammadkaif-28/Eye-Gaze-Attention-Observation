@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "automated_tests": {
+    "command": "python -m unittest discover -s tests -v",
+    "passed": 42,
+    "failed": 0,
+    "seconds": 3.743,
+    "scope": "CPU implementation regression checks, including tiny synthetic train/resume; no real dataset retraining"
+  },
+  "dataset_training": "Completed previously on Kaggle; archived environment, configs, histories, selection and held-out metrics",
+  "video_review": "Fresh 87.98-second supplied recording reviewed through sampled frames and exported intervals, with participant intent corrections; settings unchanged",
+  "current_milestone": "MPII baseline frozen for comparison; RT-GENE planned, not yet implemented/trained",
+  "remaining": [
+    "Low-aperture down gaze unavailable",
+    "Blink reopening false down predictions",
+    "Full independently labelled multi-person evaluation",
+    "End-to-end live runtime measurements",
+    "Manual application acceptance",
+    "RT-GENE adapter and Kaggle experiment"
+  ]
+}

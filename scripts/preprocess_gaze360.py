@@ -96,6 +96,9 @@ def prepare(root, output, limit=0):
     (output/"preprocessing_report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     if not all(rows.values()):
         raise ValueError("One or more splits are empty. Inspect preprocessing_report.json; do not train yet.")
+    metadata=dict(dataset="Gaze360",coordinates="gaze360",input_profile="legacy-face-v1",image_size=128,
+                  smoke_test_only=bool(limit),protocol="official metadata splits, frontal visible-eye subset")
+    (output/"dataset.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
     return report
 
 

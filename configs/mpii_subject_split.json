@@ -1,0 +1,6 @@
+{
+  "protocol": "project-holdout-v1-not-official-LOPO",
+  "train": ["p00", "p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p09", "p10"],
+  "val": ["p11", "p12"],
+  "test": ["p13", "p14"]
+}

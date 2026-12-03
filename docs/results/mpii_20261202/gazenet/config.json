@@ -1,0 +1,16 @@
+{
+  "data": "/kaggle/working/mpii_full",
+  "output": "/kaggle/working/mpii_runs/gazenet",
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "patience": 5,
+  "seed": 42,
+  "threads": 2,
+  "device": "cuda",
+  "resume": null,
+  "architecture": "gazenet-v1",
+  "pretrained": false,
+  "workers": 2,
+  "allow_smoke": false
+}

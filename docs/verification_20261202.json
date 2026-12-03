@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-02",
+  "automated_tests": "21 passed; CPU synthetic tests, no real-data training",
+  "gui": "Offscreen construction and controls checked; camera not activated",
+  "actual_checkpoint": "Existing Columbia eye checkpoint loaded; shared crop and MediaPipe estimator processed one MPII image",
+  "kaggle_notebook": "All code cells compiled locally; GPU execution pending",
+  "dataset": {
+    "name": "MPIIFaceGaze",
+    "annotation_rows": 37667,
+    "accepted": {
+      "train": 29980,
+      "val": 3665,
+      "test": 2841
+    },
+    "rejected_count": 1181,
+    "rejected_reasons": {
+      "Model crop extends outside image; reframe participant": 1180,
+      "Landmarks outside image": 1
+    },
+    "subjects": {
+      "protocol": "project-holdout-v1-not-official-LOPO",
+      "train": [
+        "p00",
+        "p01",
+        "p02",
+        "p03",
+        "p04",
+        "p05",
+        "p06",
+        "p07",
+        "p08",
+        "p09",
+        "p10"
+      ],
+      "val": [
+        "p11",
+        "p12"
+      ],
+      "test": [
+        "p13",
+        "p14"
+      ]
+    }
+  },
+  "pending": [
+    "GPU training and model comparison",
+    "Final held-out test",
+    "Live webcam acceptance and independent direction evaluation",
+    "RT-GENE adapter and experiment"
+  ],
+  "limitations": "Implementation and data-integrity checks only. No new accuracy result or live FPS claim."
+}

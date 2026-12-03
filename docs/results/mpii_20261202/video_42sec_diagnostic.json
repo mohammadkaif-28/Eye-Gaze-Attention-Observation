@@ -1,0 +1,751 @@
+{
+  "baseline": {
+    "session_id": "S-20261202-220340-149017",
+    "processed_frames": 1273,
+    "duration_seconds": 42.62054444444445,
+    "original_interval_count": 56,
+    "replay_interval_count": 56,
+    "replay_exactly_matches_export": true,
+    "replay_seconds": 48.14763360000052,
+    "checkpoint_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+    "video_sha256": "e4a1ced45c80c44185716b9e400111078bade4c00e70c07185828c0737475916",
+    "json_sha256": "9b3969bd04343f62a23b0cb8052961f7060aee04103a8a88ac960121e33ff2ae",
+    "segments": [
+      {
+        "start": 1,
+        "end": 4,
+        "visual_candidate": "center-like",
+        "json_seconds": {
+          "towards camera": 3,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 0,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            -0.6175979363213373,
+            -7.169494041614704
+          ],
+          [
+            0.07416635692970182,
+            -6.300553564942016
+          ],
+          [
+            0.5804003751647396,
+            -5.434496070090261
+          ]
+        ],
+        "replay_frames": 90
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "visual_candidate": "up",
+        "json_seconds": {
+          "towards camera": 4,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 0,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            2.8678298242171554,
+            7.133759011170505
+          ],
+          [
+            5.111046459731045,
+            7.816876709473227
+          ],
+          [
+            6.096809442091268,
+            8.411329223078576
+          ]
+        ],
+        "replay_frames": 120
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "visual_candidate": "center-like",
+        "json_seconds": {
+          "towards camera": 3,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 0,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            -1.4650060439024497,
+            -9.546178326447526
+          ],
+          [
+            -0.6651560331935843,
+            -8.6959447078146
+          ],
+          [
+            -0.04312359231925794,
+            -7.865698859776362
+          ]
+        ],
+        "replay_frames": 88
+      },
+      {
+        "start": 18,
+        "end": 24,
+        "visual_candidate": "image-right",
+        "json_seconds": {
+          "towards camera": 1.9326555555555487,
+          "down": 0,
+          "right": 3.3671888888888866,
+          "indeterminate": 0.7001555555555647,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            14.253217893650895,
+            -10.572961952536165
+          ],
+          [
+            15.312753667442816,
+            -8.890295968045505
+          ],
+          [
+            16.79184027848535,
+            -7.500677734151617
+          ]
+        ],
+        "replay_frames": 179
+      },
+      {
+        "start": 26,
+        "end": 30,
+        "visual_candidate": "center-like",
+        "json_seconds": {
+          "towards camera": 4,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 0,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            0.052161231959388016,
+            -8.650739926440492
+          ],
+          [
+            1.1878491494557997,
+            -7.5745325027668535
+          ],
+          [
+            2.088779581574593,
+            -6.71902908468863
+          ]
+        ],
+        "replay_frames": 120
+      },
+      {
+        "start": 33,
+        "end": 38,
+        "visual_candidate": "image-left",
+        "json_seconds": {
+          "towards camera": 0,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 5,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": null,
+        "replay_frames": 150
+      },
+      {
+        "start": 40,
+        "end": 42,
+        "visual_candidate": "center-like",
+        "json_seconds": {
+          "towards camera": 2,
+          "down": 0,
+          "right": 0,
+          "indeterminate": 0,
+          "left": 0
+        },
+        "predicted_angles_p10_median_p90": [
+          [
+            0.8430685707725211,
+            -8.637190420238994
+          ],
+          [
+            1.6915662555827864,
+            -7.973973673325407
+          ],
+          [
+            2.513573506470243,
+            -7.276191707948886
+          ]
+        ],
+        "replay_frames": 60
+      }
+    ],
+    "snapshots": {
+      "2": {
+        "start": 1.9996888888888888,
+        "end": 2.033011111111111,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": -0.9571759188198413,
+        "pitch_deg": -7.038903171581218,
+        "crop_x0": 22,
+        "crop_y0": 161,
+        "crop_x1": 241,
+        "crop_y1": 424,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "6": {
+        "start": 5.998911111111111,
+        "end": 6.032233333333333,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 4.945382816387057,
+        "pitch_deg": 7.228530150146892,
+        "crop_x0": 19,
+        "crop_y0": 149,
+        "crop_x1": 241,
+        "crop_y1": 420,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "8": {
+        "start": 7.998466666666666,
+        "end": 8.031788888888888,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 5.685215344725707,
+        "pitch_deg": 8.276337109061812,
+        "crop_x0": 19,
+        "crop_y0": 149,
+        "crop_x1": 242,
+        "crop_y1": 419,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "10": {
+        "start": 9.998133333333334,
+        "end": 10.031455555555555,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 5.7337499781500085,
+        "pitch_deg": 7.4710669299024035,
+        "crop_x0": 19,
+        "crop_y0": 149,
+        "crop_x1": 240,
+        "crop_y1": 419,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "14": {
+        "start": 13.997377777777778,
+        "end": 14.0307,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": -0.6638378308947358,
+        "pitch_deg": -8.294052442355797,
+        "crop_x0": 16,
+        "crop_y0": 157,
+        "crop_x1": 235,
+        "crop_y1": 420,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "18": {
+        "start": 17.996766666666666,
+        "end": 18.030155555555556,
+        "direction": "right",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 17.091669586687342,
+        "pitch_deg": -12.528094149767366,
+        "crop_x0": 23,
+        "crop_y0": 163,
+        "crop_x1": 240,
+        "crop_y1": 424,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "20": {
+        "start": 19.996344444444443,
+        "end": 20.029755555555557,
+        "direction": "right",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 15.222258763003161,
+        "pitch_deg": -6.509753171203672,
+        "crop_x0": 27,
+        "crop_y0": 163,
+        "crop_x1": 246,
+        "crop_y1": 426,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "22": {
+        "start": 21.996177777777778,
+        "end": 22.029422222222223,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 14.826375374362902,
+        "pitch_deg": -7.891809127690095,
+        "crop_x0": 30,
+        "crop_y0": 164,
+        "crop_x1": 249,
+        "crop_y1": 429,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "24": {
+        "start": 23.9958,
+        "end": 24.029066666666665,
+        "direction": "right",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 17.690489885979833,
+        "pitch_deg": -9.208543169561324,
+        "crop_x0": 27,
+        "crop_y0": 166,
+        "crop_x1": 248,
+        "crop_y1": 431,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "28": {
+        "start": 27.989977777777778,
+        "end": 28.0233,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 0.4585058677647343,
+        "pitch_deg": -6.8668798050599,
+        "crop_x0": 15,
+        "crop_y0": 164,
+        "crop_x1": 236,
+        "crop_y1": 431,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "32": {
+        "start": 31.9892,
+        "end": 32.02252222222222,
+        "direction": "left",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": -27.984443613542556,
+        "pitch_deg": -17.064421622567675,
+        "crop_x0": 0,
+        "crop_y0": 165,
+        "crop_x1": 229,
+        "crop_y1": 438,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "34": {
+        "start": 33.98886666666667,
+        "end": 34.02218888888889,
+        "direction": "indeterminate",
+        "status": "not observable",
+        "reason": "Model crop extends outside image; reframe participant",
+        "yaw_deg": null,
+        "pitch_deg": null,
+        "crop_x0": -4,
+        "crop_y0": 166,
+        "crop_x1": 227,
+        "crop_y1": 441,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "36": {
+        "start": 35.98842222222222,
+        "end": 36.021855555555554,
+        "direction": "indeterminate",
+        "status": "not observable",
+        "reason": "Model crop extends outside image; reframe participant",
+        "yaw_deg": null,
+        "pitch_deg": null,
+        "crop_x0": -9,
+        "crop_y0": 165,
+        "crop_x1": 224,
+        "crop_y1": 443,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "38": {
+        "start": 37.98808888888889,
+        "end": 38.021411111111114,
+        "direction": "indeterminate",
+        "status": "not observable",
+        "reason": "Model crop extends outside image; reframe participant",
+        "yaw_deg": null,
+        "pitch_deg": null,
+        "crop_x0": -4,
+        "crop_y0": 168,
+        "crop_x1": 220,
+        "crop_y1": 441,
+        "frame_width": 270,
+        "frame_height": 480
+      },
+      "40": {
+        "start": 39.98775555555556,
+        "end": 40.021077777777776,
+        "direction": "towards camera",
+        "status": "valid",
+        "reason": "trained model; tracking quality is not model confidence",
+        "yaw_deg": 1.549259497976326,
+        "pitch_deg": -9.083274067984522,
+        "crop_x0": 13,
+        "crop_y0": 167,
+        "crop_x1": 238,
+        "crop_y1": 440,
+        "frame_width": 270,
+        "frame_height": 480
+      }
+    },
+    "accuracy": null,
+    "accuracy_note": "No independently supplied expected labels. Visual segment candidates are exploratory; center-like is not confirmed camera-lens fixation."
+  },
+  "calibration_comparison": {
+    "scope": "Development diagnostic on an already inspected recording; not independent accuracy or a chosen production setting",
+    "center_interval": [
+      0,
+      4
+    ],
+    "center_label_source": "User explicitly confirmed camera-lens viewing during 0-4 seconds",
+    "model_metadata": {
+      "input_profile": "landmarks6-face-v1",
+      "architecture": "resnet18-v1",
+      "direction_threshold_deg": 15,
+      "center_yaw_pitch_deg": [
+        0.04474618275545538,
+        -6.560676218563607
+      ]
+    },
+    "checkpoint_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+    "video_sha256": "e4a1ced45c80c44185716b9e400111078bade4c00e70c07185828c0737475916",
+    "threshold_10_note": "Exploratory counterfactual from the same calibrated raw outputs, with the same quality gates and dwell rule. Application defaults and model weights were not changed.",
+    "independent_accuracy": null,
+    "results": {
+      "15": {
+        "summary_including_calibration": {
+          "total_duration": 42.62054444444445,
+          "analysable_duration": 30.49408888888888,
+          "unavailable_duration": 12.12645555555557,
+          "directions": {
+            "left": {
+              "seconds": 0.43318888888888907,
+              "percent": 1.4205667546497183
+            },
+            "right": {
+              "seconds": 4.799299999999995,
+              "percent": 15.73846005856143
+            },
+            "up": {
+              "seconds": 0.0,
+              "percent": 0.0
+            },
+            "down": {
+              "seconds": 0.0,
+              "percent": 0.0
+            },
+            "towards camera": {
+              "seconds": 25.261599999999994,
+              "percent": 82.84097318678884
+            }
+          },
+          "gaze_shift_count": 7,
+          "gaze_shifts": [
+            {
+              "timestamp": "00:00:16.864",
+              "start_seconds": 16.863633333333333,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:18.630",
+              "start_seconds": 18.63,
+              "from_direction": "right",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:19.996",
+              "start_seconds": 19.996344444444443,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:21.730",
+              "start_seconds": 21.729555555555557,
+              "from_direction": "right",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:22.896",
+              "start_seconds": 22.895944444444446,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:24.329",
+              "start_seconds": 24.32902222222222,
+              "from_direction": "right",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:31.689",
+              "start_seconds": 31.6893,
+              "from_direction": "towards camera",
+              "to_direction": "left"
+            }
+          ],
+          "average_valid_interval": 0.7437582655826556,
+          "median_valid_interval": 0.13331111111111227,
+          "confidence_note": "Heuristic tracking quality, not calibrated probability of gaze correctness"
+        },
+        "segments": [
+          {
+            "start": 1,
+            "end": 4,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 3.0,
+              "towards camera": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "visual_candidate": "up",
+            "seconds_by_output": {
+              "indeterminate": 0.2665777777777789,
+              "towards camera": 3.733422222222221,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 12,
+            "end": 15,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 3,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "visual_candidate": "image-right",
+            "seconds_by_output": {
+              "indeterminate": 0.666777777777785,
+              "towards camera": 1.9993111111111084,
+              "right": 3.3339111111111066,
+              "left": 0
+            }
+          },
+          {
+            "start": 26,
+            "end": 30,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 4,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 33,
+            "end": 38,
+            "visual_candidate": "image-left",
+            "seconds_by_output": {
+              "indeterminate": 5,
+              "towards camera": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 40,
+            "end": 42,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 2,
+              "right": 0,
+              "left": 0
+            }
+          }
+        ]
+      },
+      "10": {
+        "summary_including_calibration": {
+          "total_duration": 42.62054444444445,
+          "analysable_duration": 32.0225,
+          "unavailable_duration": 10.598044444444447,
+          "directions": {
+            "left": {
+              "seconds": 0.43318888888888907,
+              "percent": 1.352764115509061
+            },
+            "right": {
+              "seconds": 8.69348888888889,
+              "percent": 27.14806429507031
+            },
+            "up": {
+              "seconds": 5.565588888888889,
+              "percent": 17.380244793157587
+            },
+            "down": {
+              "seconds": 0.0,
+              "percent": 0.0
+            },
+            "towards camera": {
+              "seconds": 17.330233333333332,
+              "percent": 54.11892679626304
+            }
+          },
+          "gaze_shift_count": 5,
+          "gaze_shifts": [
+            {
+              "timestamp": "00:00:05.232",
+              "start_seconds": 5.232388888888889,
+              "from_direction": "towards camera",
+              "to_direction": "up"
+            },
+            {
+              "timestamp": "00:00:10.798",
+              "start_seconds": 10.797977777777778,
+              "from_direction": "up",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:16.864",
+              "start_seconds": 16.863633333333333,
+              "from_direction": "towards camera",
+              "to_direction": "right"
+            },
+            {
+              "timestamp": "00:00:25.557",
+              "start_seconds": 25.557122222222223,
+              "from_direction": "right",
+              "to_direction": "towards camera"
+            },
+            {
+              "timestamp": "00:00:31.689",
+              "start_seconds": 31.6893,
+              "from_direction": "towards camera",
+              "to_direction": "left"
+            }
+          ],
+          "average_valid_interval": 4.574642857142857,
+          "median_valid_interval": 5.565588888888889,
+          "confidence_note": "Heuristic tracking quality, not calibrated probability of gaze correctness"
+        },
+        "segments": [
+          {
+            "start": 1,
+            "end": 4,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 3.0,
+              "towards camera": 0,
+              "up": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 6,
+            "end": 10,
+            "visual_candidate": "up",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 0,
+              "up": 4,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 12,
+            "end": 15,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 3,
+              "up": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 18,
+            "end": 24,
+            "visual_candidate": "image-right",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 0,
+              "up": 0,
+              "right": 6,
+              "left": 0
+            }
+          },
+          {
+            "start": 26,
+            "end": 30,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 4,
+              "up": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 33,
+            "end": 38,
+            "visual_candidate": "image-left",
+            "seconds_by_output": {
+              "indeterminate": 5,
+              "towards camera": 0,
+              "up": 0,
+              "right": 0,
+              "left": 0
+            }
+          },
+          {
+            "start": 40,
+            "end": 42,
+            "visual_candidate": "center-like",
+            "seconds_by_output": {
+              "indeterminate": 0,
+              "towards camera": 2,
+              "up": 0,
+              "right": 0,
+              "left": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

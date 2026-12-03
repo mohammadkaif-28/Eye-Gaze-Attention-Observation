@@ -12,7 +12,8 @@ import numpy as np
 import torch
 from PIL import Image
 from torch.utils.data import Dataset, DataLoader
-from gaze.learning import GazeNet, TRANSFORM, angular_error, load_checkpoint
+from gaze.learning import TRANSFORM, angular_error, load_checkpoint, build_model
+from gaze.preprocessing import PROFILES
 
 
 class GazeDataset(Dataset):
@@ -44,11 +45,31 @@ class GazeDataset(Dataset):
 
 
 def check_disjoint(a,b):
-    for columns in (("path",),("recording","identity")):
+    columns_to_check = [("path",),("recording","identity")]
+    for key in ("subject", "source_sha256"):
+        if all(row.get(key) for row in a.rows+b.rows): columns_to_check.append((key,))
+    for columns in columns_to_check:
         left = {tuple(row[k] for k in columns) for row in a.rows}
         right = {tuple(row[k] for k in columns) for row in b.rows}
         if left & right:
-            raise ValueError(f"Split leakage in {columns}; use official splits")
+            raise ValueError(f"Split leakage in {columns}; keep subjects and images disjoint")
+
+
+def dataset_metadata(root):
+    path = Path(root)/"dataset.json"
+    if not path.is_file():
+        raise ValueError("dataset.json completion marker missing; rerun the dataset preprocessor into a new folder")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("coordinates") != "gaze360" or data.get("input_profile") not in PROFILES or data.get("image_size") != 128:
+        raise ValueError("Unsupported dataset coordinate/input contract")
+    return data
+
+
+def dataset_fingerprint(root):
+    digest = hashlib.sha256()
+    for name in ("dataset.json", "train.csv", "val.csv", "test.csv"):
+        digest.update(name.encode()); digest.update((Path(root)/name).read_bytes())
+    return digest.hexdigest()
 
 
 @torch.inference_mode()
@@ -77,13 +98,25 @@ def train(args):
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed)
     device=torch.device(args.device)
     root=Path(args.data)
+    metadata=dataset_metadata(root)
+    if metadata.get("smoke_test_only") and not getattr(args,"allow_smoke",False):
+        raise ValueError("Smoke subset cannot be used for an accuracy run; preprocess full data or explicitly pass --allow-smoke for plumbing checks")
+    architecture=getattr(args,"architecture","gazenet-v1")
+    pretrained=getattr(args,"pretrained",False)
+    workers=getattr(args,"workers",0)
+    if workers < 0: raise ValueError("workers cannot be negative")
+    if device.type=="cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA unavailable; enable a Kaggle GPU or use --device cpu for a smoke check")
     train_set,val_set=GazeDataset(root/"train.csv"),GazeDataset(root/"val.csv")
     check_disjoint(train_set,val_set)
-    fingerprint=hashlib.sha256((root/"train.csv").read_bytes()+(root/"val.csv").read_bytes()).hexdigest()
+    # Check identities/paths only: no test predictions or model selection on test data.
+    test_set=GazeDataset(root/"test.csv")
+    check_disjoint(train_set,test_set); check_disjoint(val_set,test_set)
+    fingerprint=dataset_fingerprint(root)
     generator=torch.Generator().manual_seed(args.seed)
-    train_loader=DataLoader(train_set,batch_size=args.batch_size,shuffle=True,num_workers=0,generator=generator)
-    val_loader=DataLoader(val_set,batch_size=args.batch_size,num_workers=0)
-    model=GazeNet().to(device)
+    train_loader=DataLoader(train_set,batch_size=args.batch_size,shuffle=True,num_workers=workers,generator=generator)
+    val_loader=DataLoader(val_set,batch_size=args.batch_size,num_workers=workers)
+    model=build_model(architecture,pretrained=pretrained and not args.resume).to(device)
     optimizer=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.0001)
     start,best,stale=0,float("inf"),0
     output=Path(args.output)
@@ -97,11 +130,18 @@ def train(args):
         model.to(device)
         if data["dataset_fingerprint"] != fingerprint:
             raise ValueError("Resume dataset differs from checkpoint")
+        if data["architecture"] != architecture or data.get("input_profile") != metadata["input_profile"]:
+            raise ValueError("Resume model/input profile differs from checkpoint")
+        settings=dict(batch_size=args.batch_size,lr=args.lr,seed=args.seed,pretrained=pretrained)
+        if data.get("training_settings") != settings:
+            raise ValueError("Resume must preserve batch size, learning rate, seed and pretrained flag")
         optimizer=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.0001)
         optimizer.load_state_dict(data["optimizer"])
         start,best,stale=data["epoch"],data["best"],data["stale"]
         torch.set_rng_state(data["rng"])
         generator.set_state(data["loader_rng"])
+        if device.type=="cuda" and data.get("cuda_rng"):
+            if len(data["cuda_rng"])==torch.cuda.device_count(): torch.cuda.set_rng_state_all(data["cuda_rng"])
     if start >= args.epochs:
         raise ValueError("--epochs is the total target and must exceed the resumed epoch")
     (output/"config.json").write_text(json.dumps(vars(args),indent=2),encoding="utf-8")
@@ -122,9 +162,12 @@ def train(args):
         improved=metrics["mean_angular_error_deg"] < best
         best=min(best,metrics["mean_angular_error_deg"])
         stale=0 if improved else stale+1
-        checkpoint=dict(architecture="gazenet-v1",coordinates="gaze360",model=model.state_dict(),
+        checkpoint=dict(architecture=architecture,coordinates="gaze360",model=model.state_dict(),
             optimizer=optimizer.state_dict(),epoch=epoch+1,best=best,stale=stale,
             dataset_fingerprint=fingerprint,rng=torch.get_rng_state(),loader_rng=generator.get_state(),
+            cuda_rng=torch.cuda.get_rng_state_all() if device.type=="cuda" else [],
+            input_profile=metadata["input_profile"],dataset_metadata=metadata,
+            training_settings=dict(batch_size=args.batch_size,lr=args.lr,seed=args.seed,pretrained=pretrained),
             validation=metrics)
         atomic_save(checkpoint,output/"last.pt")
         if improved:
@@ -149,6 +192,10 @@ if __name__ == "__main__":
     p.add_argument("--threads",type=int,default=4)
     p.add_argument("--device",choices=["cpu","cuda"],default="cpu")
     p.add_argument("--resume")
+    p.add_argument("--architecture",choices=["gazenet-v1","resnet18-v1"],default="gazenet-v1")
+    p.add_argument("--pretrained",action="store_true",help="ImageNet initialization for ResNet18; initial run downloads weights")
+    p.add_argument("--workers",type=int,default=0)
+    p.add_argument("--allow-smoke",action="store_true",help="Only for testing pipeline mechanics; not reportable accuracy")
     try: train(p.parse_args())
     except KeyboardInterrupt: sys.exit("Stopped. Resume from last.pt (last completed epoch).")
     except Exception as exc: sys.exit(f"Training failed: {exc}")

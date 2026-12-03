@@ -5,6 +5,7 @@ from pathlib import Path
 import time
 import traceback
 import uuid
+from threading import Event
 import av
 import cv2
 from PySide6 import QtCore, QtGui, QtWidgets as W
@@ -12,27 +13,41 @@ from .core import DIRECTIONS, Observation, Timeline, summarize, timestamp
 from .storage import Store
 from .video import saved_frames, camera_frames, resize
 from .vision import Estimator
+from .calibration import RecordedCalibration
+from .eye_visibility import CONSERVATIVE, EXPERIMENTAL
 
 
 class Worker(QtCore.QThread):
     preview = QtCore.Signal(object,str)
     result = QtCore.Signal(object,object,str)
 
-    def __init__(self, root, source, checkpoint, recording):
+    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE):
         super().__init__()
         self.root,self.source,self.checkpoint,self.recording=root,source,checkpoint,recording
+        self.input_profile, self.threshold = input_profile, threshold
+        self.calibrate_requested = Event()
+        self.calibration_window = calibration_window
+        self.eye_visibility = eye_visibility
 
     def run(self):
         timeline=Timeline()
         estimator=container=frames=None
         error=""
+        processed_frames=0; processing_seconds=0.; first_frame_time=None; last_frame_time=None
         metadata=dict(source=str(self.source),created_utc=datetime.now(timezone.utc).isoformat(),
             estimator="trained gaze model" if self.checkpoint else "landmark heuristic",
             checkpoint=str(self.checkpoint or ""),consent_confirmed=True,
             direction_convention="unmirrored viewer image",optional_targets="not configured")
         try:
-            estimator=Estimator(self.root/"models"/"face_landmarker.task",self.checkpoint)
             live=isinstance(self.source,int)
+            calibration=None
+            if self.calibration_window is not None:
+                if live or not self.checkpoint:
+                    raise ValueError("A recorded calibration interval requires a video and a trained checkpoint")
+                calibration=RecordedCalibration(*self.calibration_window)
+                metadata["recorded_center_calibration_interval"]=[calibration.start,calibration.end]
+                metadata["observation_starts_at_seconds"]=calibration.end
+            estimator=Estimator(self.root/"models"/"face_landmarker.task",self.checkpoint,self.input_profile,self.threshold,self.eye_visibility)
             frames=camera_frames(self.source,self.isInterruptionRequested) if live else saved_frames(self.source)
             if live:
                 container=av.open(str(self.recording),mode="w")
@@ -48,15 +63,28 @@ class Worker(QtCore.QThread):
             for start,end,frame in frames:
                 if self.isInterruptionRequested(): break
                 frame=resize(frame)
+                if self.calibrate_requested.is_set():
+                    self.calibrate_requested.clear()
+                    estimator.begin_calibration()
+                phase=calibration.before_frame(estimator,start) if calibration else "observation"
+                tick=time.perf_counter()
                 obs,annotated=estimator.process(frame,start)
+                if calibration:
+                    obs=calibration.observation(obs,phase)
+                processing_seconds+=time.perf_counter()-tick; processed_frames+=1
+                if first_frame_time is None: first_frame_time=start
+                last_frame_time=end
                 if live:
                     encoded=av.VideoFrame.from_ndarray(cv2.resize(frame,(640,480)),format="bgr24")
                     encoded.pts=round(start*1000); encoded.time_base=Fraction(1,1000)
                     for packet in stream.encode(encoded): container.mux(packet)
                 timeline.add(start,end,obs)
                 if start-last_preview >= .1:
-                    self.preview.emit(annotated.copy(),f"{timestamp(start)} | {obs.direction} | {obs.status} | {obs.reason}")
+                    detail=estimator.diagnostic_status()
+                    self.preview.emit(annotated.copy(),f"{timestamp(start)} | {obs.direction} | {obs.status} | {obs.reason}"+("\n"+detail if detail else ""))
                     last_preview=start
+            if calibration and not self.isInterruptionRequested():
+                calibration.finish(estimator,last_frame_time)
             metadata["stopped_by_user"]=self.isInterruptionRequested()
         except Exception as exc:
             error=f"{type(exc).__name__}: {exc}"
@@ -65,6 +93,13 @@ class Worker(QtCore.QThread):
             with (self.root/"sessions"/"errors.log").open("a",encoding="utf-8") as log:
                 log.write(traceback.format_exc()+"\n")
         finally:
+            duration=(last_frame_time-first_frame_time) if processed_frames else 0
+            metadata.update(processed_frames=processed_frames,
+                processed_frames_per_source_second=processed_frames/duration if duration>0 else None,
+                estimator_processing_fps=processed_frames/processing_seconds if processing_seconds>0 else None,
+                timing_note="Source-time processed FPS includes camera stalls; estimator throughput excludes capture, encoding and display. Session includes calibration.")
+            if estimator:
+                metadata.update(estimator.model_metadata())
             for obj in (frames,estimator):
                 if obj:
                     try: obj.close()
@@ -111,6 +146,34 @@ class Window(W.QMainWindow):
         pick=W.QPushButton("Select trained model"); modelrow.addWidget(pick)
         pick.clicked.connect(self.pick_model)
         self.model_button=pick
+        options=W.QHBoxLayout(); layout.addLayout(options)
+        self.crop_profile=W.QComboBox()
+        for label,value in (("Auto: checkpoint metadata",None),("Columbia eye (legacy checkpoint)","columbia-eye-v1"),("Legacy face checkpoint","legacy-face-v1")):
+            self.crop_profile.addItem(label,value)
+        options.addWidget(W.QLabel("Model input")); options.addWidget(self.crop_profile)
+        self.direction_threshold=W.QDoubleSpinBox(); self.direction_threshold.setRange(.1,45); self.direction_threshold.setDecimals(2); self.direction_threshold.setValue(15)
+        options.addWidget(W.QLabel("Direction threshold (degrees; validate before use)")); options.addWidget(self.direction_threshold)
+        self.calibrate_button=W.QPushButton("Calibrate center (3 sec)"); self.calibrate_button.setEnabled(False)
+        self.calibrate_button.clicked.connect(self.calibrate_center); options.addWidget(self.calibrate_button)
+        videocal=W.QHBoxLayout(); layout.addLayout(videocal)
+        self.video_calibration=W.QCheckBox("Recorded video: use a known center-only interval")
+        self.video_calibration.setToolTip("Select only a segment where the participant is known to look at the camera lens. This segment and earlier frames are not scored. Leave unchecked if no such segment exists.")
+        videocal.addWidget(self.video_calibration)
+        self.calibration_from=W.QDoubleSpinBox(); self.calibration_to=W.QDoubleSpinBox()
+        for spin in (self.calibration_from,self.calibration_to):
+            spin.setRange(0,86400); spin.setDecimals(2); spin.setSuffix(" s"); spin.setEnabled(False)
+        self.calibration_to.setValue(5)
+        videocal.addWidget(W.QLabel("Start")); videocal.addWidget(self.calibration_from)
+        videocal.addWidget(W.QLabel("End")); videocal.addWidget(self.calibration_to)
+        self.video_calibration.toggled.connect(self.calibration_from.setEnabled)
+        self.video_calibration.toggled.connect(self.calibration_to.setEnabled)
+        self.eye_visibility=W.QComboBox()
+        self.eye_visibility.addItem("Eyes: conservative",CONSERVATIVE)
+        self.eye_visibility.addItem("Eyes: experimental aperture",EXPERIMENTAL)
+        self.eye_visibility.setMaximumWidth(220)
+        self.eye_visibility.setAccessibleName("Eye visibility policy")
+        self.eye_visibility.setToolTip("Experimental mode permits partially open eyes for a trained image model, retaining a minimum opening. It does not use heuristic iris-position agreement as a gate. Accuracy and closed-eye rejection still need independent validation.")
+        videocal.addWidget(self.eye_visibility)
         split=W.QSplitter(); layout.addWidget(split,1)
         self.preview=W.QLabel("Load a recorded video or start a consented session")
         self.preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
@@ -127,6 +190,7 @@ class Window(W.QMainWindow):
                                ("Delete session",self.delete_session)):
             button=W.QPushButton(label); button.clicked.connect(callback); row.addWidget(button)
         self.table=W.QTableWidget(0,7)
+        layout.addWidget(W.QLabel("Each table row is a time interval, not a video frame. Direction percentages are time distribution, not accuracy."))
         self.table.setHorizontalHeaderLabels(["Start","End","Machine direction","Tracking","Quality","Reason","Therapist review (separate)"])
         self.table.setSelectionBehavior(W.QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(W.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -163,17 +227,33 @@ class Window(W.QMainWindow):
         self.pause_review()
         session=self.session_id.text().strip() or "S-"+datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6]
         if session in [r[0] for r in self.store.sessions()]: return self.notify("Session ID already exists. Choose a unique shared ID.")
-        self.session=session
         recording=self.root/"sessions"/(uuid.uuid4().hex+".mp4")
-        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording)
+        if self.eye_visibility.currentData()==EXPERIMENTAL and not self.checkpoint.text().strip():
+            return self.notify("Experimental eye visibility requires a trained model.")
+        calibration_window=None
+        if not isinstance(source,int) and self.video_calibration.isChecked():
+            if not self.checkpoint.text().strip(): return self.notify("Select a trained model for center calibration.")
+            calibration_window=(self.calibration_from.value(),self.calibration_to.value())
+            try: RecordedCalibration(*calibration_window)
+            except ValueError as exc: return self.notify(exc)
+        self.session=session
+        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording,self.crop_profile.currentData(),self.direction_threshold.value(),calibration_window,self.eye_visibility.currentData())
         self.worker.preview.connect(self.show_frame)
         self.worker.result.connect(self.completed)
         self.worker.finished.connect(lambda:self.busy(False))
         self.busy(True); self.worker.start()
 
     def busy(self,active):
-        for widget in (self.camera_button,self.video_button,self.model_button,self.checkpoint,self.session_id): widget.setEnabled(not active)
+        for widget in (self.camera_button,self.video_button,self.model_button,self.checkpoint,self.session_id,self.crop_profile,self.direction_threshold): widget.setEnabled(not active)
         self.stop_button.setEnabled(active)
+        self.calibrate_button.setEnabled(bool(active and self.worker and self.worker.checkpoint and isinstance(self.worker.source,int)))
+        self.video_calibration.setEnabled(not active)
+        self.eye_visibility.setEnabled(not active)
+        for spin in (self.calibration_from,self.calibration_to): spin.setEnabled(not active and self.video_calibration.isChecked())
+
+    def calibrate_center(self):
+        if self.worker and self.worker.isRunning() and self.worker.checkpoint:
+            self.worker.calibrate_requested.set()
 
     def stop(self):
         if self.worker: self.worker.requestInterruption()
@@ -211,6 +291,16 @@ class Window(W.QMainWindow):
                f"Gaze shifts: {report['gaze_shift_count']}",f"Mean valid interval: {report['average_valid_interval']:.2f}s",
                f"Median valid interval: {report['median_valid_interval']:.2f}s","", "Percent of analysable time:"]
         lines += [f"{d}: {v['seconds']:.2f}s ({v['percent']:.1f}%)" for d,v in report["directions"].items()]
+        lines += ["",f"Table intervals: {len(self.intervals)}",f"Processed video frames: {self.metadata.get('processed_frames','not recorded')}",
+                  "Direction percentages describe time, NOT accuracy.",
+                  "Left/right refer to the unmirrored image, not the participant's own left/right."]
+        if self.metadata.get("checkpoint"):
+            center=self.metadata.get("center_yaw_pitch_deg")
+            lines += ["Center calibration: NONE" if center is None else f"Center reference: yaw {center[0]:+.2f}, pitch {center[1]:+.2f} deg",
+                      f"Direction threshold: {self.metadata.get('direction_threshold_deg','not recorded')} deg"]
+            lines += ["Eye visibility: " + self.metadata.get("eye_visibility_policy",{}).get("name",CONSERVATIVE)]
+            if self.metadata.get("recorded_center_calibration_interval"):
+                lines += [f"Calibration interval: {self.metadata['recorded_center_calibration_interval']} seconds; these and earlier frames are unscored."]
         lines += ["",report["confidence_note"],"", "Targets: not calibrated; person/object attribution unavailable."]
         self.summary.setPlainText("\n".join(lines))
         reviews={r["observation_id"]:r for r in self.store.reviews(session)}

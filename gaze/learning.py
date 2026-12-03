@@ -6,6 +6,8 @@ import torch
 from torch import nn
 from PIL import Image
 from torchvision import transforms
+from torchvision.models import resnet18, ResNet18_Weights
+from .preprocessing import PROFILES, crop_input
 
 IMAGE_SIZE = 128
 TRANSFORM = transforms.Compose([transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
@@ -34,6 +36,43 @@ def angular_error(prediction, target):
     return torch.rad2deg(torch.acos(dot))
 
 
+class ResNetGaze(nn.Module):
+    def __init__(self, pretrained=False):
+        super().__init__()
+        self.backbone = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained else None)
+        self.backbone.fc = nn.Linear(self.backbone.fc.in_features, 3)
+
+    def forward(self, x):
+        return nn.functional.normalize(self.backbone(x), dim=-1, eps=1e-6)
+
+
+def build_model(architecture="gazenet-v1", pretrained=False):
+    if architecture == "gazenet-v1":
+        if pretrained:
+            raise ValueError("ImageNet initialization is only supported for resnet18-v1")
+        return GazeNet()
+    if architecture == "resnet18-v1":
+        return ResNetGaze(pretrained)
+    raise ValueError(f"Unsupported architecture: {architecture}")
+
+
+def gaze_angles(vector):
+    x, y, z = np.asarray(vector, dtype=float)
+    if not np.isfinite([x,y,z]).all() or np.linalg.norm([x,y,z]) < 1e-6:
+        raise ValueError("Nonfinite/zero gaze vector")
+    return math.degrees(math.atan2(-x, -z)), math.degrees(math.atan2(y, math.hypot(x,z)))
+
+
+def calibrated_direction(yaw, pitch, threshold=15):
+    if not np.isfinite([yaw,pitch,threshold]).all() or threshold <= 0:
+        raise ValueError("Finite angles and a positive threshold required")
+    if max(abs(yaw),abs(pitch)) < threshold:
+        return "towards camera"
+    if abs(yaw) >= abs(pitch):
+        return "right" if yaw > 0 else "left"
+    return "up" if pitch > 0 else "down"
+
+
 def vector_direction(vector, threshold=15):
     x, y, z = map(float, vector)
     norm = math.sqrt(x*x+y*y+z*z)
@@ -53,20 +92,44 @@ def vector_direction(vector, threshold=15):
 
 def load_checkpoint(path):
     data = torch.load(Path(path), map_location="cpu", weights_only=True)
-    if data.get("architecture") != "gazenet-v1" or data.get("coordinates") != "gaze360":
+    if data.get("architecture") not in ("gazenet-v1", "resnet18-v1") or data.get("coordinates") != "gaze360":
         raise ValueError("Unsupported checkpoint. Use a best.pt produced by this project's training script.")
-    model = GazeNet()
+    model = build_model(data["architecture"])
     model.load_state_dict(data["model"])
     return model, data
 
 
 class Predictor:
-    def __init__(self, checkpoint):
-        self.model, _ = load_checkpoint(checkpoint)
+    def __init__(self, checkpoint, input_profile=None, threshold=15):
+        self.model, self.metadata = load_checkpoint(checkpoint)
         self.model.eval()
+        declared = self.metadata.get("input_profile")
+        if declared and input_profile and input_profile != declared:
+            raise ValueError("Selected crop conflicts with checkpoint input_profile")
+        self.input_profile = declared or input_profile
+        if self.input_profile not in PROFILES:
+            raise ValueError("Legacy checkpoint has no crop metadata. Explicitly select its training crop (Columbia eye or legacy face).")
+        if not np.isfinite(threshold) or threshold <= 0:
+            raise ValueError("Direction threshold must be positive")
+        self.threshold = threshold
+        self.center = None
+        self.last_vector = None
+
+    def set_center(self, samples):
+        values = np.asarray(samples, dtype=float)
+        if values.ndim != 2 or values.shape[1] != 2 or len(values) < 10 or not np.isfinite(values).all():
+            raise ValueError("Center calibration needs at least 10 finite yaw/pitch samples")
+        if np.max(np.ptp(values, axis=0)) > 10:
+            raise ValueError("Unstable calibration; hold head still and look at camera")
+        self.center = np.median(values, axis=0)
 
     @torch.inference_mode()
-    def predict(self, bgr):
-        image = Image.fromarray(np.ascontiguousarray(bgr[:,:,::-1]))
-        prediction = self.model(TRANSFORM(image).unsqueeze(0))[0].numpy()
-        return vector_direction(prediction)
+    def predict_frame(self, frame, *, landmarks=None, face_box=None):
+        crop = crop_input(frame, self.input_profile, landmarks=landmarks, face_box=face_box)
+        vector = self.model(TRANSFORM(Image.fromarray(crop[:,:,::-1].copy())).unsqueeze(0))[0].numpy()
+        self.last_vector = vector.copy()
+        yaw, pitch = gaze_angles(vector)
+        direction = vector_direction(vector, self.threshold)
+        if direction != "indeterminate" and self.center is not None:
+            direction = calibrated_direction(yaw-self.center[0], pitch-self.center[1], self.threshold)
+        return direction, (yaw,pitch), crop

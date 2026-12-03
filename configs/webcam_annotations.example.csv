@@ -1,0 +1,7 @@
+start,end,phase,expected,x,y,z
+0,6,calibration,towards camera,,,
+8,11,test,towards camera,,,
+13,16,test,up,,,
+18,21,test,down,,,
+23,26,test,left,,,
+28,31,test,right,,,

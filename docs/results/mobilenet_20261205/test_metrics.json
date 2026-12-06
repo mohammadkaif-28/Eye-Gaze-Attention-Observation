@@ -1,0 +1,138 @@
+{
+  "samples": 2841,
+  "mean_angular_error_deg": 8.318161942266697,
+  "median_angular_error_deg": 7.918643951416016,
+  "p90_angular_error_deg": 14.021567344665527,
+  "direction_labels": [
+    "left",
+    "right",
+    "up",
+    "down",
+    "towards camera",
+    "indeterminate"
+  ],
+  "confusion_matrix_true_rows_predicted_columns": [
+    [
+      272,
+      0,
+      0,
+      198,
+      95,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      23,
+      14,
+      0,
+      726,
+      153,
+      0
+    ],
+    [
+      33,
+      87,
+      0,
+      432,
+      803,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "direction_threshold_deg": 15.0,
+  "center_definition": "towards camera; absolute yaw/pitch below threshold",
+  "prediction_outside_direction_domain_rate": 0.0,
+  "per_direction": {
+    "left": {
+      "samples": 565,
+      "mean_angular_error_deg": 9.761076643931128
+    },
+    "right": {
+      "samples": 5,
+      "mean_angular_error_deg": 9.097836875915528
+    },
+    "up": {
+      "samples": 0,
+      "mean_angular_error_deg": null
+    },
+    "down": {
+      "samples": 916,
+      "mean_angular_error_deg": 6.535210370057665
+    },
+    "towards camera": {
+      "samples": 1355,
+      "mean_angular_error_deg": 8.918927293312066
+    },
+    "indeterminate": {
+      "samples": 0,
+      "mean_angular_error_deg": null
+    }
+  },
+  "per_subject": {
+    "p13": {
+      "samples": 1387,
+      "mean_angular_error_deg": 6.373582841007934
+    },
+    "p14": {
+      "samples": 1454,
+      "mean_angular_error_deg": 10.173134297890874
+    }
+  },
+  "note": "Dataset crops bypass webcam detection/quality gates; this is not the webcam unavailable rate.",
+  "dataset_metadata": {
+    "dataset": "MPIIFaceGaze",
+    "coordinates": "gaze360",
+    "input_profile": "landmarks6-face-v1",
+    "image_size": 128,
+    "protocol": {
+      "protocol": "project-holdout-v1-not-official-LOPO",
+      "train": [
+        "p00",
+        "p01",
+        "p02",
+        "p03",
+        "p04",
+        "p05",
+        "p06",
+        "p07",
+        "p08",
+        "p09",
+        "p10"
+      ],
+      "val": [
+        "p11",
+        "p12"
+      ],
+      "test": [
+        "p13",
+        "p14"
+      ]
+    },
+    "smoke_test_only": false
+  },
+  "architecture": "mobilenetv3-small-v1",
+  "checkpoint_sha256": "b3d3c7ee17110eefa5e1ab577e84162df2dc77638ea22ca6150c7d6643fda8a0",
+  "scope": "Project dataset protocol; not official MPIIFaceGaze LOPO or clinical validation"
+}

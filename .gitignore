@@ -20,3 +20,5 @@ MPIIFaceGaze/
 
 # Raw GUI exports belong with private sessions, not aggregate experiment reports.
 /observations*.json
+*.tar
+*.tar.gz

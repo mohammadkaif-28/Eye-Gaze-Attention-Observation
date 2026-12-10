@@ -2,7 +2,15 @@
 
 A desktop research prototype that estimates coarse gaze direction, records timestamped observations, and supports video-assisted human review.
 
-**Developer:** MD Kaif | **Progress updated:** 6 December 2026
+**Developer:** MD Kaif | **Progress updated:** 10 December 2026
+
+**Latest verification:** ResNet18, supervised MobileNet and distilled MobileNet all
+passed ONNX FP32 conversion parity on the same 2,841 test images, with zero
+direction disagreements. ResNet18 remains the accuracy reference; application
+inference defaults are unchanged. Fresh laptop ResNet18 forward timing improved from
+**22.78 ms (PyTorch) to 12.65 ms (ONNX Runtime)**. These are model-only timings, not
+application FPS or Pi measurements. [ONNX results](docs/ONNX_FP32_RESULTS_20261210.md),
+[protocol and reproduction](docs/ONNX_FP32_PROTOCOL.md).
 
 **Current milestone:** ResNet18 laptop CPU baseline measured: **7.404 degrees** held-out mean error, **24.77 ms** warmed model forward and **17.11 FPS** headless recorded-video processing. [Baseline results and limitations](docs/CPU_BASELINE_20261205.md). **MobileNetV3-Small trained and benchmarked:** 8.318-degree test error, 8.24 ms forward and 33.48 headless video FPS. Faster/smaller, but accuracy preservation failed; ResNet18 remains the reference. [Comparison](docs/MOBILENET_RESULTS_20261205.md). [MobileNet instructions](docs/MOBILENET_KAGGLE.md). Raspberry Pi performance remains unmeasured. **RT-GENE preparation remains separate work; training will run on Kaggle.** The saved recovery input contains four completed sessions; complete collection preparation and gaze-model training are not yet verified. [RT-GENE preparation guide](docs/RTGENE_PREPARATION.md).
 
@@ -22,7 +30,8 @@ The application runs locally on an 8 GB RAM CPU laptop. Dataset training runs on
 | Calibration and timing | Selected recorded-video calibration, live calibration, angle diagnostics, buffered-frame timestamp fix | Implemented; regression tests pass |
 | Eye visibility | Original conservative policy plus opt-in trained-model aperture policy | Experimental; improves coverage, with down-gaze/blink limitations |
 | Fresh recording review | One 87.98-second recording, fixed settings, sampled visual review and confirmed participant intent | **93.61% post-calibration coverage**, not accuracy; second development recording deferred |
-| Automated verification | Original 42 checks, 14 RT-GENE checks, four CPU benchmark checks, four MobileNet checks and three KD checks | **67/67 passed on 5 December 2026** |
+| Automated verification | Prior 67 checks plus four ONNX parity/error-handling checks | **71/71 passed on 10 December 2026** |
+| ONNX FP32 conversion | All three frozen checkpoints exported; full test-set parity plus fresh separate-process CPU latency/RSS benchmarks | **All passed; zero direction disagreements.** ResNet18 forward 22.78 to 12.65 ms; MobileNet 7.59 to 1.04 ms; KD 7.25 to 1.01 ms. Pi/full-application ONNX testing pending |
 | MobileNetV3-Small supervised experiment | 3D unit-vector gaze head, explicit ImageNet initialization, checkpoint/inference support, Kaggle notebook, export and ZIP/expanded-backup restore | **Training and CPU comparison complete:** epoch 12 selected; 8.318-degree test error (+0.914 vs ResNet18), 8.24 ms forward, 33.48 headless FPS; KD comparison completed; ResNet18 retained |
 | RT-GENE | Single-session adapter and collection-preparation notebook implemented; s012 checksum verified and 1,220 crops prepared | Full collection, split assembly, Kaggle training and evaluation **pending** |
 | Final generalization study | Evaluation tooling exists | Untouched recordings, multiple people/conditions and fully labelled accuracy evaluation pending |
@@ -97,7 +106,8 @@ FPS is headless saved-video processing, not live GUI or Raspberry Pi.
 [Full results](docs/DISTILLATION_RESULTS_20261206.md),
 [CSV](docs/results/distillation_20261206/three_model_comparison.csv),
 [training guide](docs/DISTILLATION_KAGGLE.md).
-Next planned work: ONNX FP32 parity/speed checks, then an INT8 experiment. FGI-Net,
+ONNX FP32 parity and laptop forward benchmarks are complete. [Measured results](docs/ONNX_FP32_RESULTS_20261210.md).
+Next: an INT8 experiment. FGI-Net,
 RT-BENE and actual Pi benchmarking remain pending. No further KD tuning on test results.
 
 ## MPIIFaceGaze experiment and improvement matrix
@@ -209,7 +219,8 @@ ResNet18 CPU benchmarking and the supervised MobileNetV3-Small experiment are co
 The student is smaller and faster on this laptop but has higher held-out error;
 it does not replace the ResNet18 reference. The separate knowledge-distillation experiment is complete; it did not close the accuracy gap. [Measured comparison](docs/MOBILENET_RESULTS_20261205.md),
 [training notebook](notebooks/MPIIFaceGaze_MobileNet_Kaggle.ipynb). FGI-Net
-review, ONNX, INT8 and RT-BENE eye-state evaluation are planned, not completed.
+review, INT8 and RT-BENE eye-state evaluation are planned, not completed. ONNX FP32
+conversion parity is complete for all three frozen models.
 Accuracy, latency, availability and memory must be compared under the same input
 and participant protocol. Actual Raspberry Pi hardware measurements remain pending.
 See the [CPU benchmark protocol](docs/CPU_BASELINE_PROTOCOL.md).

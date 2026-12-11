@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "27c29a80868e931d6ebdf0627131549f0b9717efb9b20de3b7c0a331e9e6a7f2",
+  "archive_bytes": 42450426,
+  "manifest_files_verified": 15,
+  "zip_crc_ok": true,
+  "local_data_manifests_identical": true,
+  "best_epoch": 12,
+  "export_probe_identical": true,
+  "checkpoint_sha256": "b3d3c7ee17110eefa5e1ab577e84162df2dc77638ea22ca6150c7d6643fda8a0",
+  "weights_only_load": true,
+  "real_training_performed": false
+}

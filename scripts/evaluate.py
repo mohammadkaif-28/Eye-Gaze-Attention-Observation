@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import torch
 import numpy as np
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, SequentialSampler
 from scripts.train import GazeDataset, check_disjoint, evaluate, dataset_metadata, dataset_fingerprint
 from gaze.learning import load_checkpoint, vector_direction, angular_error
 
@@ -16,9 +16,12 @@ DIRECTIONS = ["left", "right", "up", "down", "towards camera", "indeterminate"]
 
 @torch.inference_mode()
 def direction_metrics(model, loader, device, threshold):
+    if not isinstance(loader.sampler, SequentialSampler):
+        raise ValueError("Per-subject evaluation requires manifest-order, unshuffled loading")
     model.eval()
     matrix=np.zeros((6,6),dtype=int)
     errors={name:[] for name in DIRECTIONS}
+    subjects={}; offset=0
     for x,y in loader:
         prediction=model(x.to(device)).cpu()
         angular=angular_error(prediction,y).tolist()
@@ -26,10 +29,14 @@ def direction_metrics(model, loader, device, threshold):
             actual=vector_direction(target,threshold); guessed=vector_direction(pred,threshold)
             matrix[DIRECTIONS.index(actual),DIRECTIONS.index(guessed)]+=1
             errors[actual].append(error)
+            subject=loader.dataset.rows[offset]["subject"] if loader.dataset.rows[offset].get("subject") else "unspecified"
+            subjects.setdefault(subject,[]).append(error)
+            offset+=1
     return dict(direction_labels=DIRECTIONS,confusion_matrix_true_rows_predicted_columns=matrix.tolist(),
                 direction_threshold_deg=threshold,center_definition="towards camera; absolute yaw/pitch below threshold",
                 prediction_outside_direction_domain_rate=float(matrix[:,-1].sum()/matrix.sum()),
                 per_direction={k:dict(samples=len(v),mean_angular_error_deg=float(np.mean(v)) if v else None) for k,v in errors.items()},
+                per_subject={k:dict(samples=len(v),mean_angular_error_deg=float(np.mean(v))) for k,v in subjects.items()},
                 note="Dataset crops bypass webcam detection/quality gates; this is not the webcam unavailable rate.")
 
 def main():

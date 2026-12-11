@@ -1,0 +1,67 @@
+{
+  "models": [
+    {
+      "model": "resnet18-v1",
+      "test_samples": 2841,
+      "mean_angular_error_deg": 7.404477709554862,
+      "median_angular_error_deg": 6.9163079261779785,
+      "p90_angular_error_deg": 12.887222290039062,
+      "direction_accuracy_pct": 65.71629707849348,
+      "parameters": 11178051,
+      "checkpoint_bytes": 44794827,
+      "forward_mean_ms": 24.768609116508273,
+      "forward_p95_ms": 32.02684,
+      "model_forwards_per_second": 40.373684097323824,
+      "headless_video_fps": 17.106592935067535,
+      "dataset_peak_rss_mib": 396.05859375,
+      "video_peak_rss_mib": 496.875,
+      "unavailable_rate": 0.06387151354598303
+    },
+    {
+      "model": "mobilenetv3-small-v1",
+      "test_samples": 2841,
+      "mean_angular_error_deg": 8.318161680056612,
+      "median_angular_error_deg": 7.918619155883789,
+      "p90_angular_error_deg": 14.021568298339844,
+      "direction_accuracy_pct": 63.463569165786694,
+      "parameters": 1520931,
+      "checkpoint_bytes": 6223857,
+      "forward_mean_ms": 8.242914748328053,
+      "forward_p95_ms": 10.358629999999996,
+      "model_forwards_per_second": 121.3163098893913,
+      "headless_video_fps": 33.47652971381737,
+      "dataset_peak_rss_mib": 323.14453125,
+      "video_peak_rss_mib": 422.30859375,
+      "unavailable_rate": 0.06788858986963005
+    }
+  ],
+  "forward_speed_ratio": 3.0048362591075204,
+  "video_speed_ratio": 1.956937295514433,
+  "test_error_increase_deg": 0.9136839705017499,
+  "checkpoint_size_reduction_pct": 86.10585771432937,
+  "verification": {
+    "same_cpu_environment": true,
+    "same_timing_settings": true,
+    "same_test_image_content": true,
+    "kaggle_cpu_confusion_identical": true,
+    "matched_video_frame_counts": true,
+    "source_changes_since_dataset_baseline": [
+      "scripts/benchmark_cpu.py",
+      "gaze/learning.py",
+      "scripts/train.py"
+    ],
+    "source_changes_since_video_baseline": [
+      "gaze/learning.py",
+      "scripts/train.py"
+    ],
+    "checkpoint_sha256": "b3d3c7ee17110eefa5e1ab577e84162df2dc77638ea22ca6150c7d6643fda8a0"
+  },
+  "decision": "Keep ResNet18 baseline: supervised MobileNet has higher held-out angular error. Distillation is a separate future experiment.",
+  "limitations": [
+    "Archived baseline, not interleaved timing; power/temperature/background load uncontrolled.",
+    "Single training seed; Kaggle training versions may differ between experiments.",
+    "Headless saved-video FPS only; not live GUI or Raspberry Pi FPS.",
+    "Development-video coverage is not accuracy; no full direction ground truth.",
+    "Project holdout, not official MPIIFaceGaze LOPO; test has no up and only five right examples."
+  ]
+}

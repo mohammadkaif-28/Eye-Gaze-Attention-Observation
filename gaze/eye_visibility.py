@@ -3,7 +3,8 @@ import numpy as np
 
 CONSERVATIVE = "conservative-v1"
 EXPERIMENTAL = "trained-aperture-v1-experimental"
-POLICIES = (CONSERVATIVE, EXPERIMENTAL)
+ONE_EYE = "trained-any-eye-aperture-v1-experimental"
+POLICIES = (CONSERVATIVE, EXPERIMENTAL, ONE_EYE)
 
 
 def eye_geometry(a, b, top, bottom):
@@ -40,7 +41,7 @@ def rejection(metrics, policy):
 def policy_metadata(policy):
     if policy not in POLICIES:
         raise ValueError("Unknown eye visibility policy")
-    return dict(name=policy,experimental=policy==EXPERIMENTAL,min_eye_width_px=12,
+    return dict(name=policy,experimental=policy!=CONSERVATIVE, minimum_passing_eyes=1 if policy==ONE_EYE else 2,min_eye_width_px=12,
                 min_opening_ratio=.14 if policy==CONSERVATIVE else None,
                 min_perpendicular_aperture_px=2.5 if policy==EXPERIMENTAL else None,
                 min_perpendicular_aperture_ratio=.06 if policy==EXPERIMENTAL else None,

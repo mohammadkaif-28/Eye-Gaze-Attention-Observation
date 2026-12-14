@@ -14,7 +14,7 @@ from .storage import Store
 from .video import saved_frames, camera_frames, resize
 from .vision import Estimator
 from .calibration import RecordedCalibration
-from .eye_visibility import CONSERVATIVE, EXPERIMENTAL
+from .eye_visibility import CONSERVATIVE, EXPERIMENTAL, ONE_EYE
 
 
 class Worker(QtCore.QThread):
@@ -141,7 +141,7 @@ class Window(W.QMainWindow):
         self.video_button.clicked.connect(self.choose_video)
         self.stop_button.clicked.connect(self.stop)
         modelrow=W.QHBoxLayout(); layout.addLayout(modelrow)
-        self.checkpoint=W.QLineEdit(); self.checkpoint.setPlaceholderText("Optional trained best.pt; blank uses landmark baseline")
+        self.checkpoint=W.QLineEdit(); self.checkpoint.setPlaceholderText("Optional trained .pt or .onnx; blank uses landmark baseline")
         modelrow.addWidget(self.checkpoint)
         pick=W.QPushButton("Select trained model"); modelrow.addWidget(pick)
         pick.clicked.connect(self.pick_model)
@@ -170,6 +170,7 @@ class Window(W.QMainWindow):
         self.eye_visibility=W.QComboBox()
         self.eye_visibility.addItem("Eyes: conservative",CONSERVATIVE)
         self.eye_visibility.addItem("Eyes: experimental aperture",EXPERIMENTAL)
+        self.eye_visibility.addItem("Eyes: at least one open (experimental)", ONE_EYE)
         self.eye_visibility.setMaximumWidth(220)
         self.eye_visibility.setAccessibleName("Eye visibility policy")
         self.eye_visibility.setToolTip("Experimental mode permits partially open eyes for a trained image model, retaining a minimum opening. It does not use heuristic iris-position agreement as a gate. Accuracy and closed-eye rejection still need independent validation.")
@@ -213,7 +214,7 @@ class Window(W.QMainWindow):
         self.history.clear(); self.history.addItems([r[0] for r in self.store.sessions()])
 
     def pick_model(self):
-        path,_=W.QFileDialog.getOpenFileName(self,"Select project checkpoint",str(self.root/"runs"),"Checkpoint (*.pt)")
+        path,_=W.QFileDialog.getOpenFileName(self,"Select project checkpoint",str(self.root/"runs"),"Gaze models (*.pt *.onnx)")
         if path: self.checkpoint.setText(path)
 
     def choose_video(self):
@@ -228,7 +229,7 @@ class Window(W.QMainWindow):
         session=self.session_id.text().strip() or "S-"+datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6]
         if session in [r[0] for r in self.store.sessions()]: return self.notify("Session ID already exists. Choose a unique shared ID.")
         recording=self.root/"sessions"/(uuid.uuid4().hex+".mp4")
-        if self.eye_visibility.currentData()==EXPERIMENTAL and not self.checkpoint.text().strip():
+        if self.eye_visibility.currentData()!=CONSERVATIVE and not self.checkpoint.text().strip():
             return self.notify("Experimental eye visibility requires a trained model.")
         calibration_window=None
         if not isinstance(source,int) and self.video_calibration.isChecked():
@@ -295,6 +296,7 @@ class Window(W.QMainWindow):
                   "Direction percentages describe time, NOT accuracy.",
                   "Left/right refer to the unmirrored image, not the participant's own left/right."]
         if self.metadata.get("checkpoint"):
+            lines.append("Gaze runtime: " + self.metadata.get("gaze_runtime", "unrecorded"))
             center=self.metadata.get("center_yaw_pitch_deg")
             lines += ["Center calibration: NONE" if center is None else f"Center reference: yaw {center[0]:+.2f}, pitch {center[1]:+.2f} deg",
                       f"Direction threshold: {self.metadata.get('direction_threshold_deg','not recorded')} deg"]

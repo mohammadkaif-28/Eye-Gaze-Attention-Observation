@@ -114,9 +114,37 @@ def load_checkpoint(path):
     return model, data
 
 
+class OnnxGaze(nn.Module):
+    def __init__(self, path):
+        super().__init__()
+        import onnxruntime as ort
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+        self.metadata = self.session.get_modelmeta().custom_metadata_map
+        inputs, outputs = self.session.get_inputs(), self.session.get_outputs()
+        if (len(inputs) != 1 or inputs[0].name != "image" or inputs[0].shape != [1,3,128,128]
+                or len(outputs) != 1 or outputs[0].name != "gaze" or outputs[0].shape != [1,3]
+                or any(item.type != "tensor(float)" for item in inputs + outputs)
+                or self.metadata.get("coordinates") != "gaze360"
+                or self.metadata.get("input_profile") != "landmarks6-face-v1"
+                or self.metadata.get("architecture") not in ARCHITECTURES):
+            raise ValueError("Select a project FP32 ONNX gaze export with matching metadata.")
+
+    def forward(self, image):
+        vector, = self.session.run(["gaze"], {"image": image.numpy()})
+        return torch.from_numpy(vector)
+
+
 class Predictor:
     def __init__(self, checkpoint, input_profile=None, threshold=15):
-        self.model, self.metadata = load_checkpoint(checkpoint)
+        if Path(checkpoint).suffix.lower() == ".onnx":
+            self.model = OnnxGaze(checkpoint)
+            self.metadata = self.model.metadata
+            self.runtime = "onnxruntime-cpu"
+        else:
+            self.model, self.metadata = load_checkpoint(checkpoint)
+            self.runtime = "pytorch-cpu"
         self.model.eval()
         declared = self.metadata.get("input_profile")
         if declared and input_profile and input_profile != declared:

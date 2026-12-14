@@ -212,6 +212,20 @@ def video_benchmark(args, protocol, torch):
         start = time.perf_counter()
         estimator = Estimator(args.face_model, args.checkpoint, threshold=protocol['video_direction_threshold_deg'],
                               eye_visibility=protocol['eye_visibility'])
+        if getattr(args, 'onnx_model', None):
+            from scripts.onnx_experiment import ort_session
+            parity = json.loads((ROOT / 'docs/results/onnx_fp32_20261210/resnet18/parity.json').read_text())
+            if not parity['parity']['passed'] or parity['baseline_protocol']['checkpoint_sha256'] != protocol['checkpoint_sha256']:
+                raise ValueError('Expected parity-verified ResNet18 checkpoint')
+            verify_hash(args.onnx_model, parity['onnx_sha256'], 'ONNX graph')
+            session = ort_session(args.onnx_model, protocol['torch_threads'])
+
+            class OrtForward(torch.nn.Module):
+                def forward(self, tensor):
+                    vector, = session.run(['gaze'], {'image': tensor.numpy()})
+                    return torch.from_numpy(vector)
+
+            estimator.predictor.model = OrtForward()
         initialization_seconds = time.perf_counter() - start
         stages = {k: [] for k in ('decode', 'resize', 'estimator', 'landmarker', 'gaze_crop_transform_forward_angles', 'gaze_forward')}
         original_detect = estimator.detector.detect_for_video
@@ -290,6 +304,7 @@ def main():
     parser.add_argument('--protocol', default=str(ROOT / 'configs/cpu_baseline_v1.json'))
     parser.add_argument('--checkpoint', default=str(ROOT / 'models/mpii_resnet18.pt'))
     parser.add_argument('--data', default=str(ROOT / 'data/mpii_full'))
+    parser.add_argument('--onnx-model', help='Verified ResNet18 FP32 graph for recorded-video benchmarking')
     parser.add_argument('--video')
     parser.add_argument('--face-model')
     parser.add_argument('--output', required=True)
@@ -299,6 +314,8 @@ def main():
         raise ValueError('Report already exists; choose a new path to preserve measurements')
     if args.mode == 'video' and (not args.video or not args.face_model):
         raise ValueError('Video mode needs --video and --face-model; it never opens a camera')
+    if args.onnx_model and args.mode != 'video':
+        parser.error('--onnx-model requires video mode')
     protocol = json.loads(Path(args.protocol).read_text())
     if protocol['batch_size'] != 1 or min(protocol[k] for k in ('repeats', 'warmup_forwards', 'torch_threads', 'torch_interop_threads', 'opencv_threads')) < 1:
         raise ValueError('Protocol requires batch 1 and positive thread/warmup/repeat counts')
@@ -318,6 +335,10 @@ def main():
                   result=result, limitations=['Laptop/host CPU only; no Raspberry Pi measurement.',
                                              'Full live GUI FPS and GUI RAM remain unmeasured.',
                                              'Single machine session; power, temperature and competing applications are not controlled.'])
+    report['gaze_runtime'] = 'onnxruntime' if args.onnx_model else 'pytorch'
+    if args.onnx_model:
+        report['onnx_sha256'] = file_hash(args.onnx_model)
+        report['onnxruntime_version'] = version('onnxruntime')
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
         json.dump(report, stream, indent=2, allow_nan=False)

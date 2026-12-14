@@ -2,19 +2,42 @@
 
 A desktop research prototype that estimates coarse gaze direction, records timestamped observations, and supports video-assisted human review.
 
-**Developer:** MD Kaif | **Progress updated:** 10 December 2026
+**Developer:** MD Kaif | **Progress updated:** 14 December 2026
 
-**Latest verification:** ResNet18, supervised MobileNet and distilled MobileNet all
-passed ONNX FP32 conversion parity on the same 2,841 test images, with zero
-direction disagreements. ResNet18 remains the accuracy reference; application
-inference defaults are unchanged. Fresh laptop ResNet18 forward timing improved from
-**22.78 ms (PyTorch) to 12.65 ms (ONNX Runtime)**. These are model-only timings, not
-application FPS or Pi measurements. [ONNX results](docs/ONNX_FP32_RESULTS_20261210.md),
-[protocol and reproduction](docs/ONNX_FP32_PROTOCOL.md).
+The desktop application analyses recorded video or a webcam session, estimates coarse gaze direction and exports timestamped intervals for review. Gaze direction alone cannot establish attention or eye contact.
 
-**Current milestone:** ResNet18 laptop CPU baseline measured: **7.404 degrees** held-out mean error, **24.77 ms** warmed model forward and **17.11 FPS** headless recorded-video processing. [Baseline results and limitations](docs/CPU_BASELINE_20261205.md). **MobileNetV3-Small trained and benchmarked:** 8.318-degree test error, 8.24 ms forward and 33.48 headless video FPS. Faster/smaller, but accuracy preservation failed; ResNet18 remains the reference. [Comparison](docs/MOBILENET_RESULTS_20261205.md). [MobileNet instructions](docs/MOBILENET_KAGGLE.md). Raspberry Pi performance remains unmeasured. **RT-GENE preparation remains separate work; training will run on Kaggle.** The saved recovery input contains four completed sessions; complete collection preparation and gaze-model training are not yet verified. [RT-GENE preparation guide](docs/RTGENE_PREPARATION.md).
+**Current milestone.** ResNet18 runs in the GUI through ONNX Runtime on a Windows laptop CPU. On the project's participant-separated MPIIFaceGaze holdout, its mean angular error was **7.404 degrees**. Across 2,841 test images its ONNX export reproduced all PyTorch direction labels. Supervised and distilled MobileNet models also passed export verification. ResNet18 remains the accuracy reference. [Model comparison](docs/results/distillation_20261206/three_model_comparison.csv) · [FP32 conversion results](docs/ONNX_FP32_RESULTS_20261210.md)
 
-The application runs locally on an 8 GB RAM CPU laptop. Dataset training runs on Kaggle GPU resources. Gaze direction is an observation aid; it does not measure attention, engagement, eye contact or diagnosis.
+### What the laptop measurements cover
+
+| ResNet18 FP32 measurement | Result | Included work |
+| --- | ---: | --- |
+| Model forward, PyTorch / ONNX | 22.78 / 12.65 ms | Same prepared inputs, batch 1, two CPU threads |
+| ONNX recorded video, headless | **26.54 FPS** | Decode, resize, landmarks, gaze, calibration and timeline. Three passes of 2,641 frames: 22.95, 27.39 and 30.33 FPS |
+| ONNX recorded video, GUI | **19.69 FPS** | One 88-second recording, 2,641 frames, preview updates, session save and JSON export; 49 intervals |
+| GUI process peak memory | **615.88 MiB** | Whole test process during that recorded-video run |
+
+The earlier PyTorch headless run measured 17.11 FPS. Runs occurred in separate sessions under uncontrolled background load. Live capture and target-board measurements are pending. [ONNX video benchmark JSON](docs/results/onnx_fp32_20261210/resnet18/video_cpu.json)
+
+### What participant testing revealed
+
+The GUI accepts project FP32 ONNX exports and records the gaze runtime with the session. A known lens-facing interval provides a personal center reference. The optional **Eyes: at least one open (experimental)** setting allows inference when one eye passes the aperture checks. The trained model still receives its normal face crop.
+
+| Comparison on development recordings | Observed result |
+| --- | --- |
+| First participant, confirmed down gaze for 6.5 s | Requiring both eyes to pass left all 6.5 s indeterminate. Allowing one passing eye recovered all 6.5 s as down; two visually checked closed-eye samples stayed indeterminate. |
+| Fresh recording, same participant | Both rules labelled 11.30 s down. The one-eye rule resumed prediction about 0.07 s earlier around one blink. |
+| Second participant, same model and recording under both rules | Down-labelled time increased from 4.20 to 5.73 s. Unavailable time decreased from 4.37 to 2.83 s. Both rules missed the confirmed 7–11 s upward gaze. |
+| Threshold check on the second participant | At 5 degrees, the timeline recovered 1.20 of 4 s of upward gaze but labelled 2.60 of 3 s of confirmed lens-facing time as down. Retain 15 degrees as the reference setting. |
+
+The intervals use participant-confirmed intent and sampled visual review. Coverage measures how often the app produced a direction. Broader accuracy evaluation requires independently labelled recordings. Recordings and personal session exports are excluded from this repository.
+
+### Next milestones
+
+1. Compare repeated lens-facing intervals for head pose, crop position and predicted pitch; evaluate the frozen settings on additional participants and live webcam sessions.
+2. Run the same saved video and live workflow on **Raspberry Pi 5, 8 GB, 64-bit Raspberry Pi OS** once available. Agree acceptance criteria and measure latency, overall FPS, CPU use, RAM and sustained thermal behaviour. Consider Jetson Orin Nano if measured Pi performance falls short.
+3. Evaluate INT8 with training-only calibration, validation-based configuration selection and a held-out FP32 comparison. Investigate FGI-Net as a separate lightweight candidate.
+4. Complete RT-GENE preparation and train a separate gaze model on Kaggle. Evaluate RT-BENE separately for blink/eye-state detection.
 
 ## Team-leader progress summary
 
@@ -31,7 +54,7 @@ The application runs locally on an 8 GB RAM CPU laptop. Dataset training runs on
 | Eye visibility | Original conservative policy plus opt-in trained-model aperture policy | Experimental; improves coverage, with down-gaze/blink limitations |
 | Fresh recording review | One 87.98-second recording, fixed settings, sampled visual review and confirmed participant intent | **93.61% post-calibration coverage**, not accuracy; second development recording deferred |
 | Automated verification | Prior 67 checks plus four ONNX parity/error-handling checks | **71/71 passed on 10 December 2026** |
-| ONNX FP32 conversion | All three frozen checkpoints exported; full test-set parity plus fresh separate-process CPU latency/RSS benchmarks | **All passed; zero direction disagreements.** ResNet18 forward 22.78 to 12.65 ms; MobileNet 7.59 to 1.04 ms; KD 7.25 to 1.01 ms. Pi/full-application ONNX testing pending |
+| ONNX FP32 conversion | All three frozen checkpoints exported; full test-set parity plus fresh separate-process CPU latency/RSS benchmarks | **All passed; zero direction disagreements.** ResNet18 forward 22.78 to 12.65 ms; MobileNet 7.59 to 1.04 ms; KD 7.25 to 1.01 ms. Laptop recorded-video GUI verified; live capture and Pi testing pending |
 | MobileNetV3-Small supervised experiment | 3D unit-vector gaze head, explicit ImageNet initialization, checkpoint/inference support, Kaggle notebook, export and ZIP/expanded-backup restore | **Training and CPU comparison complete:** epoch 12 selected; 8.318-degree test error (+0.914 vs ResNet18), 8.24 ms forward, 33.48 headless FPS; KD comparison completed; ResNet18 retained |
 | RT-GENE | Single-session adapter and collection-preparation notebook implemented; s012 checksum verified and 1,220 crops prepared | Full collection, split assembly, Kaggle training and evaluation **pending** |
 | Final generalization study | Evaluation tooling exists | Untouched recordings, multiple people/conditions and fully labelled accuracy evaluation pending |
@@ -161,7 +184,7 @@ Evidence: [model selection](docs/results/mpii_20261202/comparison.json), [test m
 
 The 47.49-second recording informed the changed eye gate. The 87.98-second recording is a separate fixed-settings development check; its 93.61% cannot be treated as a controlled improvement over 87.99% because the recording differs. No model retraining occurred between these webcam trials.
 
-### Latest fresh-video review: successes and failures
+### Earlier 88-second development-video review
 
 Settings: `resnet18-v1`, `landmarks6-face-v1`, **10-degree threshold**, `trained-aperture-v1-experimental`, center calibration **0-5 seconds**. Processed **2,641 frames**, exported **49 intervals**. Left/right refer to the unmirrored viewer image, not the participant's anatomical side.
 
@@ -243,6 +266,9 @@ The first RT-GENE session has now been checked and preprocessed. The dedicated a
 Official references: [RT-GENE repository](https://github.com/Tobias-Fischer/rt_gene), [RT-GENE dataset](https://zenodo.org/records/2529036), [MPIIFaceGaze archive](https://doi.org/10.18419/darus-3240). Gaze360 access remained pending at the last user update; it is not blocking this phase.
 
 ## Run and reproduce
+
+For ONNX inference use the CPU Python environment with the application requirements, PyTorch/torchvision and the dependencies in `requirements-onnx.txt`. Launch `python main.py`, choose **Select trained model** and open the exported `model.onnx`. With a recording whose first four seconds are confirmed lens-facing, select **Auto**, **15 degrees** and recorded calibration **0–4 s**. Select the one-eye option only for its experimental comparison. Export JSON to inspect the runtime, settings and interval timeline. [Export and benchmark instructions](docs/ONNX_FP32_PROTOCOL.md)
+
 
 From the repository root in PowerShell, reuse the existing Python 3.12 environment or set it up:
 

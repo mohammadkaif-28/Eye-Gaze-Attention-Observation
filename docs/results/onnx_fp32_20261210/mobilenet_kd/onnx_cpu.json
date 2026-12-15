@@ -1,0 +1,110 @@
+{
+  "schema": "onnx-forward-benchmark-v1",
+  "runtime": "onnx",
+  "runtime_version": "1.32.0",
+  "created_utc": "2026-12-10T11:38:53.448997+00:00",
+  "protocol": {
+    "protocol": "mpii-onnx-fp32-v1",
+    "opset": 18,
+    "input_shape": [
+      1,
+      3,
+      128,
+      128
+    ],
+    "threads": 2,
+    "warmup": 30,
+    "repeats": 3,
+    "vector_atol": 1e-05,
+    "vector_rtol": 0.0001,
+    "max_prediction_angle_deg": 0.01,
+    "max_mean_error_delta_deg": 0.001,
+    "max_direction_disagreements": 0,
+    "notes": "Frozen numerical conversion gates, not an acceptable accuracy loss for model replacement. Test only verifies conversion; no training or test-based tuning. Static batch 1 FP32 CPU; model-forward timing only."
+  },
+  "baseline_protocol": {
+    "protocol": "mpii-kd-cpu-v1",
+    "architecture": "mobilenetv3-small-v1",
+    "checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+    "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+    "input_profile": "landmarks6-face-v1",
+    "test_subjects": [
+      "p13",
+      "p14"
+    ],
+    "test_samples": 2841,
+    "reference_test_mean_angular_error_deg": 8.19863998584924,
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "opencv_threads": 1,
+    "batch_size": 1,
+    "warmup_forwards": 30,
+    "repeats": 3,
+    "dataset_direction_threshold_deg": 15.0,
+    "video_sha256": "f955348e7e101462ccaef2cd3bf7d36680f8a9447a28630aabe99816fcc8ed03",
+    "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "video_alias": "development-recording-88s",
+    "video_direction_threshold_deg": 10.0,
+    "eye_visibility": "trained-aperture-v1-experimental",
+    "recorded_calibration_seconds": [
+      0.0,
+      5.0
+    ],
+    "notes": "Frozen existing model and development-video settings. CPU timing protocol, not new training, model selection, official MPII LOPO or Raspberry Pi evidence. OpenCV and interop thread counts are explicitly fixed for this benchmark."
+  },
+  "onnx_sha256": "dfbb5e2a7695efaecdf2fd25ce067137c78d5e9b55fabd45b2d6f01b0cd8a4c0",
+  "inputs_sha256": "6066bfbf26e1790f58e854d88ff3b97027edbbf015fd7715fa11236f482c610a",
+  "samples": 2841,
+  "repeats": [
+    {
+      "calls": 2841,
+      "total_seconds": 2.8924312,
+      "mean_ms": 1.0181032030975008,
+      "median_ms": 1.0452,
+      "p90_ms": 1.196,
+      "p95_ms": 1.3801,
+      "serial_calls_per_second": 982.2186954697488
+    },
+    {
+      "calls": 2841,
+      "total_seconds": 2.8574649999999995,
+      "mean_ms": 1.0057954945441745,
+      "median_ms": 1.0437,
+      "p90_ms": 1.1652,
+      "p95_ms": 1.3827,
+      "serial_calls_per_second": 994.2378996768116
+    },
+    {
+      "calls": 2841,
+      "total_seconds": 2.8531683,
+      "mean_ms": 1.0042831045406548,
+      "median_ms": 1.0469,
+      "p90_ms": 1.1865,
+      "p95_ms": 1.3547,
+      "serial_calls_per_second": 995.7351622054681
+    }
+  ],
+  "forward": {
+    "calls": 8523,
+    "total_seconds": 8.6030645,
+    "mean_ms": 1.0093939340607767,
+    "median_ms": 1.0453,
+    "p90_ms": 1.1808200000000002,
+    "p95_ms": 1.36629,
+    "serial_calls_per_second": 990.6934906741661
+  },
+  "memory": {
+    "current_rss_bytes": 76070912,
+    "process_lifetime_peak_rss_bytes": 76070912,
+    "source": "Windows GetProcessMemoryInfo / PeakWorkingSetSize"
+  },
+  "import_and_load_seconds": 0.4380295999999362,
+  "process_cpu_seconds": 18.796875,
+  "measured_loop_wall_seconds": 9.416212499999347,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "python": "3.12.10"
+  },
+  "scope": "Fresh process model forward only. Tensor I/O/conversion outside timer; RSS includes runtime/imports. CPU seconds cover warmup, tensor reading and inference. No video/GUI FPS, utilization sampling or Raspberry Pi claim."
+}

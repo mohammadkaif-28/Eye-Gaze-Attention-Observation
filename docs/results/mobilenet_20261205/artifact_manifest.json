@@ -1,0 +1,20 @@
+{
+  "experiment": "mpii-mobilenet-supervised-v1",
+  "sha256": {
+    "run/best.pt": "08dbfc2850a2235b6df6b8b726a7aa5143318d44a07a31c4c0c0f4e2431227f8",
+    "run/last.pt": "f657a43298aa3388209371c794029566f0b769fa8ca476b02b1d0e632efeb3d6",
+    "run/config.json": "a368ff2f156e80d97422374283f5f7b9c6db4ebee2c03929c1b0336b350cc9bf",
+    "run/history.jsonl": "096185bb7511bfa9e127ab8bf0670bd6ece162dff7d75a6c2cedb6b24b50ceb2",
+    "run/environment_history.jsonl": "88cd585924185ab3e5856f3afc5817de813f3332b35b5f2858a8bd19fc2b8cb3",
+    "results/comparison.json": "0b4770a185338121e0921e1d94bbd48e5a5f52407fd28b53851242fc57a7889e",
+    "results/test_metrics.json": "75971f6275a3ce56fc6950e5855b5e547aa1dfb9e9e38fe7fcc53bcdafb18242",
+    "results/mpii_mobilenet_inference.pt": "b3d3c7ee17110eefa5e1ab577e84162df2dc77638ea22ca6150c7d6643fda8a0",
+    "data_metadata/dataset.json": "c8de7daf391ae1844ffd64c76c204cb3df900b238ab3d5b0d42808dbea66e5f5",
+    "data_metadata/train.csv": "2c04d008145ac8b8345523d1be57aa2cfa672539cd0d4255563a12933dc14407",
+    "data_metadata/val.csv": "f139f12c9c1435b5663f3157f52bdf6c690ccdbb7a4e911e346a0391ecc44b9f",
+    "data_metadata/test.csv": "1148110f4b21f5886a5eef6ae7e7b195fae8fd1027788509d03536e7290f88e8",
+    "experiment.json": "8328ae60dd007e437c886b62a2c6c8c428a8ab8e507e8109ff49b9517670a96b",
+    "environment.json": "cae18794e21a6412376f85acbb4f23630f2c7bfc2fe081ef64599920c67c5913",
+    "package_manifest.json": "26be792843fe0b2d8cf9895abb8012666137a7833dac6a1171158740db3c5667"
+  }
+}

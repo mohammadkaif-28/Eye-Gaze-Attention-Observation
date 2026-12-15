@@ -1,0 +1,15 @@
+{
+  "zip_crc_and_all_package_hashes": true,
+  "setup_extract_and_hash_verification": true,
+  "restore_train_test_default_disabled": true,
+  "enabled_steps_launch_fresh_checked_subprocess": true,
+  "packaged_real_teacher_and_synthetic_student_backward": true,
+  "real_dataset_training_performed": false,
+  "kaggle_gpu_execution_performed": false,
+  "teacher_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+  "package_bytes": 41616241,
+  "package_sha256": "cca722a35a7393500519494489c463eed08ef456894cd25ca90954e03f2d9caa",
+  "notebook_sha256": "7cef50eae1f0a1b051725ce455e83dedd5d560cd1b7c50378c6bdd9331d387a1",
+  "synthetic_kd_and_mobilenet_tests_passed": 7,
+  "full_regression_report": "runs/distillation_preparation_tests_20261205.xml"
+}

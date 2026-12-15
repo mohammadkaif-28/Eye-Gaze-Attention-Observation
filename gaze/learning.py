@@ -6,10 +6,11 @@ import torch
 from torch import nn
 from PIL import Image
 from torchvision import transforms
-from torchvision.models import resnet18, ResNet18_Weights
+from torchvision.models import resnet18, ResNet18_Weights, mobilenet_v3_small, MobileNet_V3_Small_Weights
 from .preprocessing import PROFILES, crop_input
 
 IMAGE_SIZE = 128
+ARCHITECTURES = ("gazenet-v1", "resnet18-v1", "mobilenetv3-small-v1")
 TRANSFORM = transforms.Compose([transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
     transforms.ToTensor(), transforms.Normalize([.485,.456,.406], [.229,.224,.225])])
 
@@ -46,13 +47,27 @@ class ResNetGaze(nn.Module):
         return nn.functional.normalize(self.backbone(x), dim=-1, eps=1e-6)
 
 
+class MobileNetSmallGaze(nn.Module):
+    """Retain MobileNetV3-Small's features/hidden classifier; regress a unit vector."""
+    def __init__(self, pretrained=False):
+        super().__init__()
+        self.backbone = mobilenet_v3_small(
+            weights=MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None)
+        self.backbone.classifier[-1] = nn.Linear(self.backbone.classifier[-1].in_features, 3)
+
+    def forward(self, x):
+        return nn.functional.normalize(self.backbone(x), dim=-1, eps=1e-6)
+
+
 def build_model(architecture="gazenet-v1", pretrained=False):
     if architecture == "gazenet-v1":
         if pretrained:
-            raise ValueError("ImageNet initialization is only supported for resnet18-v1")
+            raise ValueError("ImageNet initialization is not supported for gazenet-v1")
         return GazeNet()
     if architecture == "resnet18-v1":
         return ResNetGaze(pretrained)
+    if architecture == "mobilenetv3-small-v1":
+        return MobileNetSmallGaze(pretrained)
     raise ValueError(f"Unsupported architecture: {architecture}")
 
 
@@ -92,16 +107,44 @@ def vector_direction(vector, threshold=15):
 
 def load_checkpoint(path):
     data = torch.load(Path(path), map_location="cpu", weights_only=True)
-    if data.get("architecture") not in ("gazenet-v1", "resnet18-v1") or data.get("coordinates") != "gaze360":
+    if data.get("architecture") not in ARCHITECTURES or data.get("coordinates") != "gaze360":
         raise ValueError("Unsupported checkpoint. Use a best.pt produced by this project's training script.")
     model = build_model(data["architecture"])
     model.load_state_dict(data["model"])
     return model, data
 
 
+class OnnxGaze(nn.Module):
+    def __init__(self, path):
+        super().__init__()
+        import onnxruntime as ort
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 2
+        self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+        self.metadata = self.session.get_modelmeta().custom_metadata_map
+        inputs, outputs = self.session.get_inputs(), self.session.get_outputs()
+        if (len(inputs) != 1 or inputs[0].name != "image" or inputs[0].shape != [1,3,128,128]
+                or len(outputs) != 1 or outputs[0].name != "gaze" or outputs[0].shape != [1,3]
+                or any(item.type != "tensor(float)" for item in inputs + outputs)
+                or self.metadata.get("coordinates") != "gaze360"
+                or self.metadata.get("input_profile") != "landmarks6-face-v1"
+                or self.metadata.get("architecture") not in ARCHITECTURES):
+            raise ValueError("Select a project FP32 ONNX gaze export with matching metadata.")
+
+    def forward(self, image):
+        vector, = self.session.run(["gaze"], {"image": image.numpy()})
+        return torch.from_numpy(vector)
+
+
 class Predictor:
     def __init__(self, checkpoint, input_profile=None, threshold=15):
-        self.model, self.metadata = load_checkpoint(checkpoint)
+        if Path(checkpoint).suffix.lower() == ".onnx":
+            self.model = OnnxGaze(checkpoint)
+            self.metadata = self.model.metadata
+            self.runtime = "onnxruntime-cpu"
+        else:
+            self.model, self.metadata = load_checkpoint(checkpoint)
+            self.runtime = "pytorch-cpu"
         self.model.eval()
         declared = self.metadata.get("input_profile")
         if declared and input_profile and input_profile != declared:

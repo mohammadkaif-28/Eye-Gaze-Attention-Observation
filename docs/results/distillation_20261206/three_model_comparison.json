@@ -1,0 +1,84 @@
+{
+  "models": [
+    {
+      "model": "ResNet18",
+      "mean_error_deg": 7.404477709554862,
+      "median_error_deg": 6.9163079261779785,
+      "p90_error_deg": 12.887222290039062,
+      "direction_accuracy_pct": 65.71629707849348,
+      "p13_error_deg": 5.298872783790841,
+      "p14_error_deg": 9.413056823746539,
+      "parameters": 11178051,
+      "checkpoint_mb": 44.794827,
+      "forward_mean_ms": 24.768609116508273,
+      "forward_p95_ms": 32.02684,
+      "headless_video_fps": 17.106592935067535,
+      "dataset_peak_rss_mib": 396.05859375,
+      "video_peak_rss_mib": 496.875,
+      "unavailable_pct": 6.387151354598303
+    },
+    {
+      "model": "MobileNet supervised",
+      "mean_error_deg": 8.318161680056612,
+      "median_error_deg": 7.918619155883789,
+      "p90_error_deg": 14.021568298339844,
+      "direction_accuracy_pct": 63.463569165786694,
+      "p13_error_deg": 6.373585976783802,
+      "p14_error_deg": 10.173131762889753,
+      "parameters": 1520931,
+      "checkpoint_mb": 6.223857,
+      "forward_mean_ms": 8.242914748328053,
+      "forward_p95_ms": 10.358629999999996,
+      "headless_video_fps": 33.47652971381737,
+      "dataset_peak_rss_mib": 323.14453125,
+      "video_peak_rss_mib": 422.30859375,
+      "unavailable_pct": 6.788858986963006
+    },
+    {
+      "model": "MobileNet KD",
+      "mean_error_deg": 8.198638627224984,
+      "median_error_deg": 7.689241886138916,
+      "p90_error_deg": 14.048225402832031,
+      "direction_accuracy_pct": 63.780359028511086,
+      "p13_error_deg": 6.072298287144757,
+      "p14_error_deg": 10.226997672404678,
+      "parameters": 1520931,
+      "checkpoint_mb": 6.224863,
+      "forward_mean_ms": 10.269271418514608,
+      "forward_p95_ms": 15.436629999999997,
+      "headless_video_fps": 28.64900577715063,
+      "dataset_peak_rss_mib": 323.8828125,
+      "video_peak_rss_mib": 423.359375,
+      "unavailable_pct": 6.788858986963006
+    }
+  ],
+  "verification": {
+    "same_cpu_environment": true,
+    "same_protocol_controls": true,
+    "same_test_image_content": true,
+    "same_video_and_face_model_hashes": true,
+    "kaggle_cpu_confusion_identical": true,
+    "cpu_minus_kaggle_mean_deg": -1.3586242566532292e-06,
+    "video_frames_per_pass": [
+      2641,
+      2641,
+      2641
+    ],
+    "video_gaze_forwards_per_pass": [
+      2496,
+      2496,
+      2496
+    ],
+    "source_changes_since_supervised_dataset": [
+      "scripts/train.py"
+    ],
+    "real_training_performed_locally": false
+  },
+  "decision": "Retain ResNet18 reference; KD did not preserve its accuracy.",
+  "limitations": [
+    "Archived baselines; timing not interleaved, background load/power/temperature uncontrolled.",
+    "Single-seed comparison; small mean improvement is not evidence of statistical significance.",
+    "Same project holdout, not official LOPO; no up and only five right test examples.",
+    "Headless saved-video FPS, not live GUI or Raspberry Pi; coverage is not accuracy."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "archive_sha256": "bf6cd2be03c95f8d9af5b191973da3e47d5a23fb12177be51deb2f698cddc3c4",
+  "archive_bytes": 42460464,
+  "manifest_files_verified": 15,
+  "zip_crc_ok": true,
+  "local_data_manifests_identical": true,
+  "history_epochs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "best_epoch": 12,
+  "export_probe_identical": true,
+  "checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+  "real_training_performed_locally": false
+}

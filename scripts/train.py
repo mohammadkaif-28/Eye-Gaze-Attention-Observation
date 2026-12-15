@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from PIL import Image
 from torch.utils.data import Dataset, DataLoader
-from gaze.learning import TRANSFORM, angular_error, load_checkpoint, build_model
+from gaze.learning import TRANSFORM, angular_error, load_checkpoint, build_model, ARCHITECTURES
 from gaze.preprocessing import PROFILES
 
 
@@ -113,6 +113,15 @@ def train(args):
     test_set=GazeDataset(root/"test.csv")
     check_disjoint(train_set,test_set); check_disjoint(val_set,test_set)
     fingerprint=dataset_fingerprint(root)
+    teacher_path=getattr(args,"teacher",None)
+    distillation=None
+    if teacher_path:
+        alpha=getattr(args,"kd_alpha",.25)
+        if not 0 < alpha < 1 or architecture != 'mobilenetv3-small-v1':
+            raise ValueError('KD requires MobileNetV3-Small and 0 < kd-alpha < 1')
+        distillation=dict(method='output-vector-cosine-v1',alpha=alpha,
+                          teacher_architecture='resnet18-v1',
+                          teacher_sha256=getattr(args,'teacher_sha256',None))
     generator=torch.Generator().manual_seed(args.seed)
     train_loader=DataLoader(train_set,batch_size=args.batch_size,shuffle=True,num_workers=workers,generator=generator)
     val_loader=DataLoader(val_set,batch_size=args.batch_size,num_workers=workers)
@@ -135,6 +144,8 @@ def train(args):
         settings=dict(batch_size=args.batch_size,lr=args.lr,seed=args.seed,pretrained=pretrained)
         if data.get("training_settings") != settings:
             raise ValueError("Resume must preserve batch size, learning rate, seed and pretrained flag")
+        if data.get('distillation') != distillation:
+            raise ValueError('Resume must preserve distillation method, alpha and teacher hash')
         optimizer=torch.optim.AdamW(model.parameters(),lr=args.lr,weight_decay=.0001)
         optimizer.load_state_dict(data["optimizer"])
         start,best,stale=data["epoch"],data["best"],data["stale"]
@@ -144,14 +155,23 @@ def train(args):
             if len(data["cuda_rng"])==torch.cuda.device_count(): torch.cuda.set_rng_state_all(data["cuda_rng"])
     if start >= args.epochs:
         raise ValueError("--epochs is the total target and must exceed the resumed epoch")
+    teacher=None
+    if distillation:
+        from gaze.distillation import load_teacher, gaze_distillation_loss
+        teacher=load_teacher(teacher_path,distillation['teacher_sha256'],fingerprint,metadata,device)
     (output/"config.json").write_text(json.dumps(vars(args),indent=2),encoding="utf-8")
     for epoch in range(start,args.epochs):
-        model.train(); loss_sum=0; n=0; begin=time.monotonic()
+        model.train(); loss_sum=0; label_sum=0; teacher_sum=0; n=0; begin=time.monotonic()
         for x,y in train_loader:
             x,y=x.to(device),y.to(device)
             optimizer.zero_grad(set_to_none=True)
             prediction=model(x)
-            loss=(1-(prediction*y).sum(-1)).mean()
+            if teacher is None:
+                loss=(1-(prediction*y).sum(-1)).mean()
+            else:
+                with torch.no_grad(): teacher_prediction=teacher(x)
+                loss,label_loss,teacher_loss=gaze_distillation_loss(prediction,y,teacher_prediction,distillation['alpha'])
+                label_sum+=label_loss.item()*len(x); teacher_sum+=teacher_loss.item()*len(x)
             if not torch.isfinite(loss):
                 raise ValueError("Nonfinite loss. Last completed epoch remains available.")
             loss.backward()
@@ -169,10 +189,14 @@ def train(args):
             input_profile=metadata["input_profile"],dataset_metadata=metadata,
             training_settings=dict(batch_size=args.batch_size,lr=args.lr,seed=args.seed,pretrained=pretrained),
             validation=metrics)
+        if distillation: checkpoint['distillation']=distillation
         atomic_save(checkpoint,output/"last.pt")
         if improved:
             atomic_save(checkpoint,output/"best.pt")
         entry=dict(epoch=epoch+1,train_cosine_loss=loss_sum/n,seconds=time.monotonic()-begin,**metrics)
+        if distillation:
+            entry.update(train_ground_truth_cosine_loss=label_sum/n,train_teacher_cosine_loss=teacher_sum/n,
+                         kd_alpha=distillation['alpha'])
         with (output/"history.jsonl").open("a",encoding="utf-8") as f:
             f.write(json.dumps(entry)+"\n")
         print(json.dumps(entry),flush=True)
@@ -192,10 +216,13 @@ if __name__ == "__main__":
     p.add_argument("--threads",type=int,default=4)
     p.add_argument("--device",choices=["cpu","cuda"],default="cpu")
     p.add_argument("--resume")
-    p.add_argument("--architecture",choices=["gazenet-v1","resnet18-v1"],default="gazenet-v1")
-    p.add_argument("--pretrained",action="store_true",help="ImageNet initialization for ResNet18; initial run downloads weights")
+    p.add_argument("--architecture",choices=ARCHITECTURES,default="gazenet-v1")
+    p.add_argument("--pretrained",action="store_true",help="ImageNet initialization for ResNet18/MobileNetV3-Small; initial run downloads weights")
     p.add_argument("--workers",type=int,default=0)
     p.add_argument("--allow-smoke",action="store_true",help="Only for testing pipeline mechanics; not reportable accuracy")
+    p.add_argument('--teacher',help='Optional frozen ResNet18 checkpoint for output-vector distillation')
+    p.add_argument('--teacher-sha256',help='Required exact teacher hash when using --teacher')
+    p.add_argument('--kd-alpha',type=float,default=.25,help='Teacher loss weight; ground truth weight is 1-alpha')
     try: train(p.parse_args())
     except KeyboardInterrupt: sys.exit("Stopped. Resume from last.pt (last completed epoch).")
     except Exception as exc: sys.exit(f"Training failed: {exc}")

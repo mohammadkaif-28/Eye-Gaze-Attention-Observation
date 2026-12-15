@@ -1,0 +1,385 @@
+{
+  "schema": "cpu-benchmark-v1",
+  "mode": "video",
+  "created_utc": "2026-12-06T04:18:05.654019+00:00",
+  "protocol": {
+    "protocol": "mpii-kd-cpu-v1",
+    "architecture": "mobilenetv3-small-v1",
+    "checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+    "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+    "input_profile": "landmarks6-face-v1",
+    "test_subjects": [
+      "p13",
+      "p14"
+    ],
+    "test_samples": 2841,
+    "reference_test_mean_angular_error_deg": 8.19863998584924,
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "opencv_threads": 1,
+    "batch_size": 1,
+    "warmup_forwards": 30,
+    "repeats": 3,
+    "dataset_direction_threshold_deg": 15.0,
+    "video_sha256": "f955348e7e101462ccaef2cd3bf7d36680f8a9447a28630aabe99816fcc8ed03",
+    "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "video_alias": "development-recording-88s",
+    "video_direction_threshold_deg": 10.0,
+    "eye_visibility": "trained-aperture-v1-experimental",
+    "recorded_calibration_seconds": [
+      0.0,
+      5.0
+    ],
+    "notes": "Frozen existing model and development-video settings. CPU timing protocol, not new training, model selection, official MPII LOPO or Raspberry Pi evidence. OpenCV and interop thread counts are explicitly fixed for this benchmark."
+  },
+  "protocol_sha256": "c8f3a9f031414adb00fb4d86de5f299987ebdccb44f2d36bc11b38ec844dd6a4",
+  "checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+  "checkpoint_file_bytes": 6224863,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "AMD Ryzen 7 5825U with Radeon Graphics",
+    "logical_cpus": 16,
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "numpy": "2.5.5",
+      "Pillow": "12.3.0"
+    },
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "device": "cpu",
+    "precision": "float32",
+    "batch_size": 1,
+    "power_and_background_load": "Uncontrolled local machine; repeat on target hardware"
+  },
+  "memory_before_workload": {
+    "current_rss_bytes": 204615680,
+    "process_lifetime_peak_rss_bytes": 204615680,
+    "source": "Windows GetProcessMemoryInfo / PeakWorkingSetSize"
+  },
+  "memory_after_workload": {
+    "current_rss_bytes": 308367360,
+    "process_lifetime_peak_rss_bytes": 443924480,
+    "source": "Windows GetProcessMemoryInfo / PeakWorkingSetSize"
+  },
+  "memory_scope": "Fresh CLI process lifetime OS peak RSS, including imports, checkpoint load, metadata and benchmark overhead; not model-only memory or full GUI RAM.",
+  "source_sha256": {
+    "scripts/benchmark_cpu.py": "830401e476e10ed4940cb01492ae1d80474c93a5796a422b53cf7e1c9ad2f628",
+    "gaze/__init__.py": "7cea04637a64b515f4e87abc46360ff9c2e883011804f90b2b757970ced8c93f",
+    "gaze/calibration.py": "cf1d5eb17b37fff47267a755c621a6967763cdb54cd7c737c8828b5de94575b4",
+    "gaze/core.py": "6b946f3b59bc72d158aa258c491d43e70b0c5f3e9ded1a2377cea3881871c72f",
+    "gaze/distillation.py": "3af6f8a357d9f3bccb8e0b47e5889655bfb4a4b18cff468fdd002ef0269507b3",
+    "gaze/eye_visibility.py": "ef31ffdd9ee1d2149bfcb1ec4a449f476a95605d9b747095936d298931ddcfec",
+    "gaze/learning.py": "e43b09774969b50a9210481f25b4e8217ac90ba54d540cf87e9a3e2f948be1d8",
+    "gaze/preprocessing.py": "3236fee8ccb24e08739fbea03feacf6b57dea30dd2ac3b1ad1d0ef321af8447b",
+    "gaze/rtgene.py": "6f6af59b2db0b4db967e58a64aaddb29cbdef75843c282cf915a4d3992240f3a",
+    "gaze/storage.py": "91a0d9fc9388ec4ff5d084c2210437255acdd8d356c14c4aee417e0c9c4320c1",
+    "gaze/ui.py": "0a89fdfac28c9ab24aa8383a51ade5e004a3cd9ece12f91184f9a40459788ca0",
+    "gaze/video.py": "5864f029cd232446c1d93553a09f0a0107c24904ec3d8dba7b2f2da2c75a1a80",
+    "gaze/vision.py": "b7a70aa67eb863b9a32fc4dd1b926acddec51f4b87dc1fc0f9bb02bbef44d37b",
+    "scripts/train.py": "e0b922de6b14c0ce3beb98076de76d7057d514a2359a849eafcb249917c80409"
+  },
+  "result": {
+    "video_alias": "development-recording-88s",
+    "video_sha256": "f955348e7e101462ccaef2cd3bf7d36680f8a9447a28630aabe99816fcc8ed03",
+    "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "repeats": [
+      {
+        "frames": 2641,
+        "source_duration_seconds": 87.9790888888889,
+        "loop_wall_seconds": 94.6402935000001,
+        "headless_processing_fps": 27.90566155630104,
+        "initialization_seconds": 6.1173191000000315,
+        "fps_including_initialization": 26.211418987114794,
+        "stages": {
+          "decode": {
+            "calls": 2641,
+            "total_seconds": 10.5571228,
+            "mean_ms": 3.9973959863688,
+            "median_ms": 3.4031,
+            "p90_ms": 6.1012,
+            "p95_ms": 7.2461,
+            "serial_calls_per_second": 250.16285687232886
+          },
+          "resize": {
+            "calls": 2641,
+            "total_seconds": 2.2985794999999998,
+            "mean_ms": 0.870344377129875,
+            "median_ms": 0.662,
+            "p90_ms": 1.5567,
+            "p95_ms": 2.1377,
+            "serial_calls_per_second": 1148.9704837270149
+          },
+          "estimator": {
+            "calls": 2641,
+            "total_seconds": 81.70193549999999,
+            "mean_ms": 30.935984664899657,
+            "median_ms": 30.9078,
+            "p90_ms": 37.867,
+            "p95_ms": 40.315,
+            "serial_calls_per_second": 32.32481560978442
+          },
+          "landmarker": {
+            "calls": 2641,
+            "total_seconds": 45.523593299999995,
+            "mean_ms": 17.237256077243465,
+            "median_ms": 16.515,
+            "p90_ms": 21.7528,
+            "p95_ms": 23.9769,
+            "serial_calls_per_second": 58.013873874055555
+          },
+          "gaze_crop_transform_forward_angles": {
+            "calls": 2496,
+            "total_seconds": 28.8341119,
+            "mean_ms": 11.552128165064103,
+            "median_ms": 11.0626,
+            "p90_ms": 15.06805,
+            "p95_ms": 16.656475,
+            "serial_calls_per_second": 86.56413655660398
+          },
+          "gaze_forward": {
+            "calls": 2496,
+            "total_seconds": 25.0755438,
+            "mean_ms": 10.04629158653846,
+            "median_ms": 9.5322,
+            "p90_ms": 13.4764,
+            "p95_ms": 14.784849999999999,
+            "serial_calls_per_second": 99.53921717143379
+          }
+        },
+        "gaze_forward_call_fraction": 0.945096554335479,
+        "coverage": {
+          "observation_seconds": 82.9790888888889,
+          "available_seconds": 77.34575555555554,
+          "unavailable_seconds": 5.633333333333354,
+          "unavailable_time_rate": 0.06788858986963005,
+          "note": "Duration-weighted timeline coverage after calibration; not accuracy"
+        },
+        "rejected_observation_frame_reasons": {
+          "eye opening too small; closed or occluded eyes cannot be estimated reliably": 145
+        },
+        "model_metadata": {
+          "input_profile": "landmarks6-face-v1",
+          "architecture": "mobilenetv3-small-v1",
+          "direction_threshold_deg": 10.0,
+          "center_yaw_pitch_deg": [
+            -8.84789798108016,
+            -10.416353297469529
+          ],
+          "eye_visibility_policy": {
+            "name": "trained-aperture-v1-experimental",
+            "experimental": true,
+            "min_eye_width_px": 12,
+            "min_opening_ratio": null,
+            "min_perpendicular_aperture_px": 2.5,
+            "min_perpendicular_aperture_ratio": 0.06,
+            "iris_geometry_gates": false
+          }
+        }
+      },
+      {
+        "frames": 2641,
+        "source_duration_seconds": 87.9790888888889,
+        "loop_wall_seconds": 91.04656010000008,
+        "headless_processing_fps": 29.00713653650708,
+        "initialization_seconds": 0.12803349999990132,
+        "fps_including_initialization": 28.966402763324197,
+        "stages": {
+          "decode": {
+            "calls": 2641,
+            "total_seconds": 9.9918575,
+            "mean_ms": 3.7833614161302536,
+            "median_ms": 3.2083,
+            "p90_ms": 5.9272,
+            "p95_ms": 7.2482,
+            "serial_calls_per_second": 264.31521866679947
+          },
+          "resize": {
+            "calls": 2641,
+            "total_seconds": 2.3274573,
+            "mean_ms": 0.88127879591064,
+            "median_ms": 0.6582,
+            "p90_ms": 1.546,
+            "p95_ms": 2.1286,
+            "serial_calls_per_second": 1134.714694873242
+          },
+          "estimator": {
+            "calls": 2641,
+            "total_seconds": 78.6503185,
+            "mean_ms": 29.78050681560015,
+            "median_ms": 29.7327,
+            "p90_ms": 36.0359,
+            "p95_ms": 38.0997,
+            "serial_calls_per_second": 33.57901214347912
+          },
+          "landmarker": {
+            "calls": 2641,
+            "total_seconds": 44.34142729999999,
+            "mean_ms": 16.789635478985232,
+            "median_ms": 16.1298,
+            "p90_ms": 21.0705,
+            "p95_ms": 23.0913,
+            "serial_calls_per_second": 59.5605545606783
+          },
+          "gaze_crop_transform_forward_angles": {
+            "calls": 2496,
+            "total_seconds": 27.1202933,
+            "mean_ms": 10.865502123397436,
+            "median_ms": 10.57465,
+            "p90_ms": 14.031749999999999,
+            "p95_ms": 15.296875,
+            "serial_calls_per_second": 92.03440288752334
+          },
+          "gaze_forward": {
+            "calls": 2496,
+            "total_seconds": 23.530192800000002,
+            "mean_ms": 9.427160576923077,
+            "median_ms": 9.10055,
+            "p90_ms": 12.328199999999999,
+            "p95_ms": 13.61115,
+            "serial_calls_per_second": 106.07647889735948
+          }
+        },
+        "gaze_forward_call_fraction": 0.945096554335479,
+        "coverage": {
+          "observation_seconds": 82.9790888888889,
+          "available_seconds": 77.34575555555554,
+          "unavailable_seconds": 5.633333333333354,
+          "unavailable_time_rate": 0.06788858986963005,
+          "note": "Duration-weighted timeline coverage after calibration; not accuracy"
+        },
+        "rejected_observation_frame_reasons": {
+          "eye opening too small; closed or occluded eyes cannot be estimated reliably": 145
+        },
+        "model_metadata": {
+          "input_profile": "landmarks6-face-v1",
+          "architecture": "mobilenetv3-small-v1",
+          "direction_threshold_deg": 10.0,
+          "center_yaw_pitch_deg": [
+            -8.84789798108016,
+            -10.416353297469529
+          ],
+          "eye_visibility_policy": {
+            "name": "trained-aperture-v1-experimental",
+            "experimental": true,
+            "min_eye_width_px": 12,
+            "min_opening_ratio": null,
+            "min_perpendicular_aperture_px": 2.5,
+            "min_perpendicular_aperture_ratio": 0.06,
+            "iris_geometry_gates": false
+          }
+        }
+      },
+      {
+        "frames": 2641,
+        "source_duration_seconds": 87.9790888888889,
+        "loop_wall_seconds": 90.8672461000001,
+        "headless_processing_fps": 29.06437812689469,
+        "initialization_seconds": 0.1301392999998825,
+        "fps_including_initialization": 29.0228119015824,
+        "stages": {
+          "decode": {
+            "calls": 2641,
+            "total_seconds": 10.023264500000002,
+            "mean_ms": 3.7952535024611893,
+            "median_ms": 3.2303,
+            "p90_ms": 6.0476,
+            "p95_ms": 7.2222,
+            "serial_calls_per_second": 263.48701064408704
+          },
+          "resize": {
+            "calls": 2641,
+            "total_seconds": 2.3071099,
+            "mean_ms": 0.8735743657705415,
+            "median_ms": 0.6582,
+            "p90_ms": 1.4894,
+            "p95_ms": 2.065,
+            "serial_calls_per_second": 1144.7222345151395
+          },
+          "estimator": {
+            "calls": 2641,
+            "total_seconds": 78.4619228,
+            "mean_ms": 29.709171828852707,
+            "median_ms": 29.8328,
+            "p90_ms": 35.8207,
+            "p95_ms": 37.6935,
+            "serial_calls_per_second": 33.65963904213675
+          },
+          "landmarker": {
+            "calls": 2641,
+            "total_seconds": 44.068483099999995,
+            "mean_ms": 16.68628667171526,
+            "median_ms": 15.9862,
+            "p90_ms": 21.1065,
+            "p95_ms": 22.9069,
+            "serial_calls_per_second": 59.929451032091464
+          },
+          "gaze_crop_transform_forward_angles": {
+            "calls": 2496,
+            "total_seconds": 27.232572999999995,
+            "mean_ms": 10.910485977564102,
+            "median_ms": 10.60055,
+            "p90_ms": 14.07875,
+            "p95_ms": 15.299700000000001,
+            "serial_calls_per_second": 91.65494571519189
+          },
+          "gaze_forward": {
+            "calls": 2496,
+            "total_seconds": 23.5835704,
+            "mean_ms": 9.448545833333334,
+            "median_ms": 9.097999999999999,
+            "p90_ms": 12.3641,
+            "p95_ms": 13.54555,
+            "serial_calls_per_second": 105.83639193156266
+          }
+        },
+        "gaze_forward_call_fraction": 0.945096554335479,
+        "coverage": {
+          "observation_seconds": 82.9790888888889,
+          "available_seconds": 77.34575555555554,
+          "unavailable_seconds": 5.633333333333354,
+          "unavailable_time_rate": 0.06788858986963005,
+          "note": "Duration-weighted timeline coverage after calibration; not accuracy"
+        },
+        "rejected_observation_frame_reasons": {
+          "eye opening too small; closed or occluded eyes cannot be estimated reliably": 145
+        },
+        "model_metadata": {
+          "input_profile": "landmarks6-face-v1",
+          "architecture": "mobilenetv3-small-v1",
+          "direction_threshold_deg": 10.0,
+          "center_yaw_pitch_deg": [
+            -8.84789798108016,
+            -10.416353297469529
+          ],
+          "eye_visibility_policy": {
+            "name": "trained-aperture-v1-experimental",
+            "experimental": true,
+            "min_eye_width_px": 12,
+            "min_opening_ratio": null,
+            "min_perpendicular_aperture_px": 2.5,
+            "min_perpendicular_aperture_ratio": 0.06,
+            "iris_geometry_gates": false
+          }
+        }
+      }
+    ],
+    "aggregate_headless_processing_fps": 28.64900577715063,
+    "opencv_threads": 1,
+    "packages": {
+      "mediapipe": "0.10.35",
+      "av": "16.1.0"
+    },
+    "opencv_version": "4.14.0",
+    "timing_scope": "Sequential saved-video decode, resize, estimator, calibration and timeline. Includes detector startup frames; no skipped frames or artificial pacing. Excludes imports, GUI/display, live capture, recording, report serialization and model initialization (reported separately).",
+    "stage_note": "Estimator includes landmarker and gaze pipeline; gaze pipeline includes gaze forward. Nested timings must not be summed. Frames rejected by quality gates skip gaze inference.",
+    "accuracy_note": "Existing development video, no complete gaze ground truth: coverage only; not new webcam accuracy or blink evaluation."
+  },
+  "limitations": [
+    "Laptop/host CPU only; no Raspberry Pi measurement.",
+    "Full live GUI FPS and GUI RAM remain unmeasured.",
+    "Single machine session; power, temperature and competing applications are not controlled."
+  ]
+}

@@ -1,0 +1,2 @@
+model,dataset,test_subjects,test_samples,mean_angular_error_deg,model_mean_forward_ms,model_p95_forward_ms,model_parameters,checkpoint_mib,headless_video_processing_fps,dataset_process_peak_rss_mib,video_process_peak_rss_mib,video_unavailable_time_rate,device,torch_threads,scope
+resnet18-v1,MPIIFaceGaze,p13;p14,2841,7.404477709554862,24.768609116508273,32.02684,11178051,42.71967601776123,17.106592935067535,396.05859375,496.875,0.06387151354598303,AMD Ryzen 7 5825U with Radeon Graphics,2,Laptop CPU only; headless video; not Pi or live GUI; unchanged existing model

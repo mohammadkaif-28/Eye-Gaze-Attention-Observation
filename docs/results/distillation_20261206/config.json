@@ -1,0 +1,19 @@
+{
+  "data": "/kaggle/working/mpii_full",
+  "output": "/kaggle/working/mpii_kd_run",
+  "architecture": "mobilenetv3-small-v1",
+  "pretrained": true,
+  "device": "cuda",
+  "resume": null,
+  "allow_smoke": false,
+  "teacher": "/kaggle/working/eye-gaze-distillation/models/mpii_resnet18.pt",
+  "teacher_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+  "kd_alpha": 0.25,
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "patience": 5,
+  "seed": 42,
+  "threads": 2,
+  "workers": 2
+}

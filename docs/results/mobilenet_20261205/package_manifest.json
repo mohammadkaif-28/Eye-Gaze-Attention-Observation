@@ -1,0 +1,30 @@
+{
+  "experiment": "mpii-mobilenet-supervised-v1",
+  "sha256": {
+    "gaze/__init__.py": "7cea04637a64b515f4e87abc46360ff9c2e883011804f90b2b757970ced8c93f",
+    "gaze/calibration.py": "cf1d5eb17b37fff47267a755c621a6967763cdb54cd7c737c8828b5de94575b4",
+    "gaze/core.py": "6b946f3b59bc72d158aa258c491d43e70b0c5f3e9ded1a2377cea3881871c72f",
+    "gaze/eye_visibility.py": "ef31ffdd9ee1d2149bfcb1ec4a449f476a95605d9b747095936d298931ddcfec",
+    "gaze/learning.py": "e43b09774969b50a9210481f25b4e8217ac90ba54d540cf87e9a3e2f948be1d8",
+    "gaze/preprocessing.py": "3236fee8ccb24e08739fbea03feacf6b57dea30dd2ac3b1ad1d0ef321af8447b",
+    "gaze/rtgene.py": "6f6af59b2db0b4db967e58a64aaddb29cbdef75843c282cf915a4d3992240f3a",
+    "gaze/storage.py": "91a0d9fc9388ec4ff5d084c2210437255acdd8d356c14c4aee417e0c9c4320c1",
+    "gaze/ui.py": "0a89fdfac28c9ab24aa8383a51ade5e004a3cd9ece12f91184f9a40459788ca0",
+    "gaze/video.py": "5864f029cd232446c1d93553a09f0a0107c24904ec3d8dba7b2f2da2c75a1a80",
+    "gaze/vision.py": "b7a70aa67eb863b9a32fc4dd1b926acddec51f4b87dc1fc0f9bb02bbef44d37b",
+    "scripts/train.py": "7f08ccd2fd5741532c6d26faff5519312dc3003bd5a2adf303aefc2f6fa0da22",
+    "scripts/evaluate.py": "88d47b88fb92ef7aff098d13d86106f1dac705de93b6f94c26eaf76bbb76076d",
+    "scripts/prepare_kaggle_data.py": "f5ddaf1cf4744fcd725ef804c10f5e4a71ad19cfe254232162ded43b7f11cc6d",
+    "scripts/mobilenet_experiment.py": "abbbfa18f351e415cb2aec2e603e70812b53d68c70872bd61299723ac4775840",
+    "scripts/benchmark_cpu.py": "830401e476e10ed4940cb01492ae1d80474c93a5796a422b53cf7e1c9ad2f628",
+    "scripts/package_mobilenet.py": "dee5c2a4ab0199a3a6c843dc3b621835b3dcf5d379847044b2278bf4d4ffe5f6",
+    "configs/mpii_mobilenet_v1.json": "8328ae60dd007e437c886b62a2c6c8c428a8ab8e507e8109ff49b9517670a96b",
+    "configs/cpu_baseline_v1.json": "04590592c6c5edc5ae9a31418b1f6fa0ec7e2a7d32581b67b07f3a805832f9f5",
+    "configs/mpii_subject_split.json": "b51b25f7a8b0c44e2a4a9645a3f940850d61448154f3e37816552a1cd276531f",
+    "requirements-kaggle.txt": "27b2be8d95387073563e35b0bdc8e37e4790ea773753ac0949abce70480a1541",
+    "docs/MOBILENET_KAGGLE.md": "85b03a96b46a54e0229e0e759bdedf69fac27c1c83939a89670b54c2d98c91f1",
+    "docs/results/mpii_20261202/comparison.json": "c71c42fecb7368da3c8a466def48bd525d6f6097ad7b1ece3205cc18fbbfb91d",
+    "docs/results/mpii_20261202/test_metrics.json": "18d37d302ad6baa46509255e354467efe835ace3acf1e62cac9cdb814bb7e67a",
+    "notebooks/MPIIFaceGaze_MobileNet_Kaggle.ipynb": "77135561d44511827b35d020fd12b3aadf20ca937733d9f1f9492ed84fd4ebf0"
+  }
+}

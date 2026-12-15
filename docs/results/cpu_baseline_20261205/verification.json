@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-05",
+  "test_runner": "pytest -q --junitxml=runs/cpu_baseline_tests_20261205.xml",
+  "tests": 60,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "test_duration_seconds": 21.956,
+  "checkpoint_unchanged": true,
+  "dataset_confusion_matrix_matches_archive": true,
+  "angular_difference_from_archive_deg": -4.004756568143364e-06,
+  "same_protocol_both_modes": true,
+  "video_passes": 3,
+  "frames_per_pass": 2641,
+  "gaze_forwards_per_pass": 2496,
+  "unavailable_seconds_per_pass": 5.3,
+  "application_and_training_source_hashes_unchanged_between_modes": true,
+  "provenance_note": "Dataset measured before video-only resource cleanup/progress messages were added to the harness; both reports record their script hashes. Dataset implementation unchanged.",
+  "no_real_dataset_training": true,
+  "no_camera_capture": true,
+  "report_sha256": {
+    "dataset.json": "f8b757dabd867067b0b0fcb93f6e5143b7d1e60da0408c8a6c8d6df1a561ea02",
+    "video.json": "3cd1a6d3eed78f8e01d11c6ed1d21bd1bc95e08162c3731ee185ce0d08055b4a",
+    "baseline_summary.csv": "8d4a86f5da723e8379f99c06101f74531663d23621a03eb0bd0503afe88ebb39"
+  },
+  "benchmark_script_sha256": "830401e476e10ed4940cb01492ae1d80474c93a5796a422b53cf7e1c9ad2f628",
+  "limitations": [
+    "No Raspberry Pi measurements",
+    "No full GUI/live FPS or GUI memory",
+    "No new webcam accuracy or blink score"
+  ]
+}

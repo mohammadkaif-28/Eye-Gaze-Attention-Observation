@@ -2,7 +2,7 @@
 
 A desktop research prototype that estimates coarse gaze direction, records timestamped observations, and supports video-assisted human review.
 
-**Developer:** MD Kaif | **Progress updated:** 14 December 2026
+**Developer:** MD Kaif | **Progress updated:** 21 December 2026
 
 The desktop application analyses recorded video or a webcam session, estimates coarse gaze direction and exports timestamped intervals for review. Gaze direction alone cannot establish attention or eye contact.
 
@@ -32,9 +32,22 @@ The GUI accepts project FP32 ONNX exports and records the gaze runtime with the 
 
 The intervals use participant-confirmed intent and sampled visual review. Coverage measures how often the app produced a direction. Broader accuracy evaluation requires independently labelled recordings. Recordings and personal session exports are excluded from this repository.
 
+### December 21 update: upward gaze, downward gaze and blinks
+
+The recorded-video reference uses ResNet18 ONNX, a 15-degree direction threshold and the opt-in one-eye policy with a 2.5 px minimum eyelid opening. The table reports durations on development recordings.
+
+| Question | Result |
+| --- | --- |
+| Did upward gaze work across recordings? | On one confirmed 4 s hold, median calibrated pitch reached only +4.91 degrees and all frames read towards camera. On another recording, the timeline matched 11.37 of 12 s of confirmed upward gaze. |
+| Did the sequence repeat for another participant? | Across two scheduled upward holds, 8.20 of 10 s matched the cue. Across all scheduled targets, 22.88 of 30 s matched. The participant independently confirmed the 17–20 s downward hold. |
+| Did a lower eye-opening cutoff help? | During those 3 s, 2.0 px recovered 0.58 s of additional correct down gaze but introduced 1.39 s of incorrect towards-camera gaze. Keep 2.5 px as the demo reference. |
+| Did the app report gaze during visibly closed eyes? | In six reviewed closures on a separate clip, both cutoffs reported 0.00 s of gaze across 3.00 s of clearly closed eyes. Broader blink validation remains pending. |
+
+[Experiment measurements, scoring and replay command](docs/GAZE_EYE_CUTOFF_20261221.md)
+
 ### Next milestones
 
-1. Compare repeated lens-facing intervals for head pose, crop position and predicted pitch; evaluate the frozen settings on additional participants and live webcam sessions.
+1. Inspect pitch during the 1.39 s of incorrect towards-camera predictions, then evaluate frozen settings on fresh participants. The subsequent team milestone is timestamp-aligned comparison with the Homefy facial movement tracker before sharing a detector.
 2. Run the same saved video and live workflow on **Raspberry Pi 5, 8 GB, 64-bit Raspberry Pi OS** once available. Agree acceptance criteria and measure latency, overall FPS, CPU use, RAM and sustained thermal behaviour. Consider Jetson Orin Nano if measured Pi performance falls short.
 3. Evaluate INT8 with training-only calibration, validation-based configuration selection and a held-out FP32 comparison. Investigate FGI-Net as a separate lightweight candidate.
 4. Complete RT-GENE preparation and train a separate gaze model on Kaggle. Evaluate RT-BENE separately for blink/eye-state detection.

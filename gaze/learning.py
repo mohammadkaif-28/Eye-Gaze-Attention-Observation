@@ -78,17 +78,21 @@ def gaze_angles(vector):
     return math.degrees(math.atan2(-x, -z)), math.degrees(math.atan2(y, math.hypot(x,z)))
 
 
-def calibrated_direction(yaw, pitch, threshold=15):
-    if not np.isfinite([yaw,pitch,threshold]).all() or threshold <= 0:
-        raise ValueError("Finite angles and a positive threshold required")
-    if max(abs(yaw),abs(pitch)) < threshold:
+def calibrated_direction(yaw, pitch, threshold=15, vertical_threshold=None):
+    """Positive yaw points right, positive pitch up. Compare only eligible axes."""
+    vertical = threshold if vertical_threshold is None else vertical_threshold
+    if not np.isfinite([yaw, pitch, threshold, vertical]).all() or min(threshold, vertical) <= 0:
+        raise ValueError("Finite angles and positive thresholds required")
+    horizontal_hit = abs(yaw) >= threshold
+    vertical_hit = abs(pitch) >= vertical
+    if not horizontal_hit and not vertical_hit:
         return "towards camera"
-    if abs(yaw) >= abs(pitch):
+    if horizontal_hit and (not vertical_hit or abs(yaw) >= abs(pitch)):
         return "right" if yaw > 0 else "left"
     return "up" if pitch > 0 else "down"
 
 
-def vector_direction(vector, threshold=15):
+def vector_direction(vector, threshold=15, vertical_threshold=None):
     x, y, z = map(float, vector)
     norm = math.sqrt(x*x+y*y+z*z)
     if not math.isfinite(norm) or norm < 1e-6:
@@ -98,11 +102,7 @@ def vector_direction(vector, threshold=15):
     pitch = math.degrees(math.atan2(-y, math.hypot(x,z)))
     if z >= 0 or abs(yaw) > 60 or abs(pitch) > 50:
         return "indeterminate"
-    if max(abs(yaw),abs(pitch)) < threshold:
-        return "towards camera"
-    if abs(yaw) >= abs(pitch):
-        return "right" if yaw > 0 else "left"
-    return "down" if pitch > 0 else "up"
+    return calibrated_direction(yaw, -pitch, threshold, vertical_threshold)
 
 
 def load_checkpoint(path):
@@ -137,7 +137,7 @@ class OnnxGaze(nn.Module):
 
 
 class Predictor:
-    def __init__(self, checkpoint, input_profile=None, threshold=15):
+    def __init__(self, checkpoint, input_profile=None, threshold=15, *, vertical_threshold=None):
         if Path(checkpoint).suffix.lower() == ".onnx":
             self.model = OnnxGaze(checkpoint)
             self.metadata = self.model.metadata
@@ -152,8 +152,9 @@ class Predictor:
         self.input_profile = declared or input_profile
         if self.input_profile not in PROFILES:
             raise ValueError("Legacy checkpoint has no crop metadata. Explicitly select its training crop (Columbia eye or legacy face).")
-        if not np.isfinite(threshold) or threshold <= 0:
-            raise ValueError("Direction threshold must be positive")
+        self.vertical_threshold = threshold if vertical_threshold is None else vertical_threshold
+        if not np.isfinite([threshold, self.vertical_threshold]).all() or min(threshold, self.vertical_threshold) <= 0:
+            raise ValueError("Direction thresholds must be positive and finite")
         self.threshold = threshold
         self.center = None
         self.last_vector = None
@@ -172,7 +173,7 @@ class Predictor:
         vector = self.model(TRANSFORM(Image.fromarray(crop[:,:,::-1].copy())).unsqueeze(0))[0].numpy()
         self.last_vector = vector.copy()
         yaw, pitch = gaze_angles(vector)
-        direction = vector_direction(vector, self.threshold)
+        direction = vector_direction(vector, self.threshold, self.vertical_threshold)
         if direction != "indeterminate" and self.center is not None:
-            direction = calibrated_direction(yaw-self.center[0], pitch-self.center[1], self.threshold)
+            direction = calibrated_direction(yaw-self.center[0], pitch-self.center[1], self.threshold, self.vertical_threshold)
         return direction, (yaw,pitch), crop

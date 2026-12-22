@@ -31,7 +31,7 @@ def main():
     window=Window(root)
     window.checkpoint.setText(str(checkpoint))
     window.crop_profile.setCurrentIndex(0)
-    window.direction_threshold.setValue(args.threshold)
+    window.set_thresholds(args.threshold, args.threshold)
     window.eye_visibility.setCurrentIndex(window.eye_visibility.findData(args.eye_visibility))
     window.show()
     app.exec()

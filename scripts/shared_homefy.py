@@ -10,21 +10,24 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from gaze.calibration import RecordedCalibration
+from gaze.calibration import RecordedCalibration, FivePointCalibration
 from gaze.core import Timeline
 from gaze.video import saved_frames, resize
-from gaze.vision import Estimator
+from gaze.vision import Estimator, session_thresholds
 
 
 def replay(meta, homefy, shared, limit=None):
     from gaze.homefy import FacialSession
+    horizontal, vertical = session_thresholds(meta)
     window = meta.get("recorded_center_calibration_interval")
     calibration = RecordedCalibration(*window) if window else None
+    if meta.get("five_point_calibration"):
+        calibration = FivePointCalibration(meta["five_point_calibration"]["windows_seconds"])
     timeline = Timeline()
     with ExitStack() as stack:
         gaze = Estimator(ROOT / "models/face_landmarker.task", meta["checkpoint"],
-                         meta["input_profile"], meta["direction_threshold_deg"],
-                         meta["eye_visibility_policy"]["name"], face_matrices=shared)
+                         meta["input_profile"], horizontal,
+                         meta["eye_visibility_policy"]["name"], face_matrices=shared, vertical_threshold=vertical)
         stack.callback(gaze.close)
         facial = FacialSession(homefy, shared)
         stack.callback(facial.close)
@@ -32,7 +35,7 @@ def replay(meta, homefy, shared, limit=None):
         for index, (start, end, original) in enumerate(saved_frames(meta["source"])):
             if limit and index >= limit:
                 break
-            frame = resize(original)
+            frame = resize(original, portrait_detail=meta.get("portrait_detail", False))
             if calibration:
                 phase = calibration.before_frame(gaze, start)
             obs, _ = gaze.process(frame, start)

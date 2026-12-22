@@ -6,6 +6,13 @@ from .core import Observation
 from .eye_visibility import CONSERVATIVE, ONE_EYE, POLICIES, eye_geometry, rejection, policy_metadata
 
 
+def session_thresholds(metadata):
+    """Read saved axes or expand the single threshold in older sessions."""
+    legacy = metadata.get("direction_threshold_deg")
+    return (metadata.get("horizontal_threshold_deg", legacy),
+            metadata.get("vertical_threshold_deg", legacy))
+
+
 def classify(horizontal, vertical):
     """Unmirrored image coordinates: left/right refer to the viewer's image."""
     if abs(horizontal) < .12 and abs(vertical) < .16:
@@ -16,7 +23,7 @@ def classify(horizontal, vertical):
 
 
 class Estimator:
-    def __init__(self, model, checkpoint=None, input_profile=None, threshold=15, eye_visibility=CONSERVATIVE, *, face_matrices=False):
+    def __init__(self, model, checkpoint=None, input_profile=None, threshold=15, eye_visibility=CONSERVATIVE, *, face_matrices=False, vertical_threshold=None):
         if eye_visibility not in POLICIES:
             raise ValueError("Unknown eye visibility policy")
         if eye_visibility != CONSERVATIVE and not checkpoint:
@@ -35,7 +42,7 @@ class Estimator:
         self.last_diagnostics = {}
         if checkpoint:
             from .learning import Predictor
-            self.predictor = Predictor(checkpoint, input_profile, threshold)
+            self.predictor = Predictor(checkpoint, input_profile, threshold, vertical_threshold=vertical_threshold)
             if self.predictor.input_profile == "columbia-eye-v1":
                 self.haar = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
                 if self.haar.empty():
@@ -59,15 +66,20 @@ class Estimator:
             return {}
         return dict(gaze_runtime=self.predictor.runtime, input_profile=self.predictor.input_profile,
                     architecture=self.predictor.metadata["architecture"],
-                    direction_threshold_deg=self.predictor.threshold,
+                    horizontal_threshold_deg=self.predictor.threshold,
+                    vertical_threshold_deg=self.predictor.vertical_threshold,
+                    direction_threshold_deg=(self.predictor.threshold if self.predictor.threshold ==
+                                             self.predictor.vertical_threshold else None),
                     center_yaw_pitch_deg=self.predictor.center.tolist() if self.predictor.center is not None else None,
                     eye_visibility_policy=policy_metadata(self.eye_visibility))
 
-    def diagnostic_status(self):
+    def diagnostic_status(self, calibration_state=None):
         if self.predictor is None:
             return ""
         state = ("calibration in progress" if self.calibration_samples is not None else
                  "center calibrated" if self.predictor.center is not None else "NO center calibration")
+        if calibration_state:
+            state = calibration_state
         d = self.last_diagnostics
         eyes = d.get("eyes", [])
         eye_text = " | eye aperture " + "/".join(f"{v['aperture_px']:.1f}px" for v in eyes) if eyes else ""

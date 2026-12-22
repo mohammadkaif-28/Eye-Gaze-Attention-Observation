@@ -70,8 +70,12 @@ class Store:
                     writer.writeheader()
                     writer.writerows(records)
                 else:
-                    json.dump(dict(session_id=session_id, metadata=metadata, machine_observations=records,
-                                   summary=summarize(intervals), therapist_reviews=self.reviews(session_id)), f, indent=2)
+                    report = dict(session_id=session_id, metadata=metadata, machine_observations=records,
+                                  summary=summarize(intervals), therapist_reviews=self.reviews(session_id))
+                    if metadata.get("five_point_calibration"):
+                        start = metadata["observation_starts_at_seconds"]
+                        report["post_calibration_summary"] = summarize([r for r in intervals if r.start >= start])
+                    json.dump(report, f, indent=2)
             os.replace(temp, path)
         finally:
             temp.unlink(missing_ok=True)

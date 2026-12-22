@@ -6,6 +6,24 @@ A desktop research prototype that estimates coarse gaze direction, records times
 
 The desktop application analyses recorded video or a webcam session, estimates coarse gaze direction and exports timestamped intervals for review. Gaze direction alone cannot establish attention or eye contact.
 
+## Development results | 22 December 2026
+
+**ResNet18 ONNX FP32 remains the gaze reference.** Three participants contributed development recordings. The results below cover different subsets. The calibration settings and eye-state rules were developed using these recordings, so they still need independent validation.
+
+| Experiment | Observed result | Decision |
+| --- | --- | --- |
+| Five-point calibration | In one recording, 22.83 of 24 selected, confirmed seconds matched the intended direction (95.12%). The remaining 1.17 s were unavailable. | Keep experimental. This measures time on selected holds, not overall model accuracy. |
+| Separate calibration and scoring | On another recording, a later upward hold improved from 0/6 to 6/6 s. Down stayed at 5/5 s. | Check for false side glances during expressions. |
+| Portrait processing | At 720 px height, 88/120 down-calibration frames passed vs 11/120 at 480 px. The full 2,171-frame replay completed. | Retain the 60% minimum and log rejection reasons. |
+| Eye-state trial | During 4 s of confirmed open-eye downward gaze, false closed time fell from 4.00 s to 0.07 s. Another 0.15 s was uncertain. | Review the remaining false blink. Keep gaze and original Homefy labels independent. |
+| Separate RT-BENE CNN pilot | 5,997 training pairs across three subjects. One validation subject, 1,810 pairs, 21 true positives, 359 false alarms and 8 missed blink labels. | Precision 5.53%, recall 72.41%, F1 10.27%. Excluded from the GUI. |
+
+**Verification:** 87 automated tests passed with `python -m unittest discover -s tests`. Replay preserved the original gaze intervals and Homefy events on the portrait recording. [Eye-state method and reproduction](docs/HOMEFY_INTEGRATION.md#blink-and-downward-gaze-experiment) | [RT-BENE pilot script](scripts/rtbene_pilot.py)
+
+## Five-point calibration for recorded video (experimental)
+
+With a trained checkpoint, select **Five-point calibration** and **Set hold times...** to enter five known targets. Only frames after the final hold count towards the test. The saved JSON includes a separate `post_calibration_summary`. Keep this option off for the fixed-threshold baseline. [Recording schedule, method and limitations](docs/HOMEFY_INTEGRATION.md#five-point-calibration-for-recorded-video-experimental)
+
 ## Combined video analysis with Homefy | 22 December 2026
 
 Select **Homefy (video)** and **Analyse video** to run both modules on a single recorded video. One MediaPipe face detector supplies landmarks to both modules. The saved session includes gaze intervals, frame-level eye states and facial events. Manual CSV import is optional. Webcam analysis remains gaze-only.
@@ -16,7 +34,7 @@ Select **Homefy (video)** and **Analyse video** to run both modules on a single 
 | --- | --- |
 | Timeline alignment | All 3,978 frames matched across two recordings |
 | Center calibration | Up-labelled time increased from zero to 4.37 s and 13.00 s in separate recordings |
-| Horizontal threshold experiment | On a confirmed 5 s rightward hold, matching time rose from 0 to 4.97 s. The 10-degree horizontal rule is offline only. The GUI retains 15 degrees. |
+| Horizontal threshold experiment | On a confirmed 5 s rightward hold, matching time rose from 0 to 4.97 s. The GUI now offers an experimental 10° horizontal / 15° vertical preset. The baseline remains 15° on both axes. |
 | Open eyes while looking down | Homefy reported both eyes closed for 10.14 of 11 confirmed seconds. Keep the two outputs independent pending validation. |
 
 These are development observations. Independent participant testing and Raspberry Pi measurements remain open.
@@ -65,7 +83,7 @@ The recorded-video reference uses ResNet18 ONNX, a 15-degree direction threshold
 1. Validate the horizontal threshold trial on unseen participants and check false side glances during lens-facing holds. Compare genuine blinks with open-eye downward gaze before using eyelid state to filter gaze.
 2. Run the same saved video and live workflow on **Raspberry Pi 5, 8 GB, 64-bit Raspberry Pi OS** once available. Agree acceptance criteria and measure latency, overall FPS, CPU use, RAM and sustained thermal behaviour. Consider Jetson Orin Nano if measured Pi performance falls short.
 3. Evaluate INT8 with training-only calibration, validation-based configuration selection and a held-out FP32 comparison. Investigate FGI-Net as a separate lightweight candidate.
-4. Complete RT-GENE preparation and train a separate gaze model on Kaggle. Evaluate RT-BENE separately for blink/eye-state detection.
+4. Complete RT-GENE preparation and train a separate gaze model on Kaggle. Expand the RT-BENE pilot with additional participants and separate threshold selection from final evaluation.
 
 ## Team-leader progress summary
 
@@ -159,7 +177,7 @@ FPS is headless saved-video processing, not live GUI or Raspberry Pi.
 [training guide](docs/DISTILLATION_KAGGLE.md).
 ONNX FP32 parity and laptop forward benchmarks are complete. [Measured results](docs/ONNX_FP32_RESULTS_20261210.md).
 Next: an INT8 experiment. FGI-Net,
-RT-BENE and actual Pi benchmarking remain pending. No further KD tuning on test results.
+expanded RT-BENE validation and actual Pi benchmarking remain pending. No further KD tuning on test results.
 
 ## MPIIFaceGaze experiment and improvement matrix
 
@@ -270,7 +288,7 @@ ResNet18 CPU benchmarking and the supervised MobileNetV3-Small experiment are co
 The student is smaller and faster on this laptop but has higher held-out error;
 it does not replace the ResNet18 reference. The separate knowledge-distillation experiment is complete; it did not close the accuracy gap. [Measured comparison](docs/MOBILENET_RESULTS_20261205.md),
 [training notebook](notebooks/MPIIFaceGaze_MobileNet_Kaggle.ipynb). FGI-Net
-review, INT8 and RT-BENE eye-state evaluation are planned, not completed. ONNX FP32
+review and INT8 remain planned. The RT-BENE pilot is experimental. ONNX FP32
 conversion parity is complete for all three frozen models.
 Accuracy, latency, availability and memory must be compared under the same input
 and participant protocol. Actual Raspberry Pi hardware measurements remain pending.

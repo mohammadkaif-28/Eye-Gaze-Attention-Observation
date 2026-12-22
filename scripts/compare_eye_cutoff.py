@@ -48,6 +48,8 @@ def main():
     m = baseline["metadata"]
     if not m["consent_confirmed"] or m["stopped_by_user"] or m["eye_visibility_policy"]["name"] != ONE_EYE:
         raise ValueError("Use a completed, consented one-eye baseline session.")
+    if m.get("five_point_calibration"):
+        raise ValueError("This cutoff comparison requires a center-only reference session.")
     calibration = RecordedCalibration(*m["recorded_center_calibration_interval"])
     labels = []
     for start, end, label in args.label:
@@ -57,8 +59,9 @@ def main():
         if not (math.isfinite(end) and calibration.end <= start < end):
             raise ValueError("Use a finite interval after calibration")
         labels.append((start, end, label))
+    horizontal, vertical = vision.session_thresholds(m)
     estimator = vision.Estimator(ROOT/"models/face_landmarker.task", m["checkpoint"],
-                                 m["input_profile"], m["direction_threshold_deg"], ONE_EYE)
+                                 m["input_profile"], horizontal, ONE_EYE, vertical_threshold=vertical)
     timeline = Timeline()
     count = 0
     try:

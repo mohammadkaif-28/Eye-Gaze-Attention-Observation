@@ -43,6 +43,6 @@ def policy_metadata(policy):
         raise ValueError("Unknown eye visibility policy")
     return dict(name=policy,experimental=policy!=CONSERVATIVE, minimum_passing_eyes=1 if policy==ONE_EYE else 2,min_eye_width_px=12,
                 min_opening_ratio=.14 if policy==CONSERVATIVE else None,
-                min_perpendicular_aperture_px=2.5 if policy==EXPERIMENTAL else None,
-                min_perpendicular_aperture_ratio=.06 if policy==EXPERIMENTAL else None,
+                min_perpendicular_aperture_px=2.5 if policy!=CONSERVATIVE else None,
+                min_perpendicular_aperture_ratio=.06 if policy!=CONSERVATIVE else None,
                 iris_geometry_gates=policy==CONSERVATIVE)

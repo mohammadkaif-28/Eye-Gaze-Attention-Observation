@@ -81,7 +81,9 @@ def camera_frames(index, stopped):
         cap.release()
 
 
-def resize(frame):
+def resize(frame, *, portrait_detail=False):
+    """Keep more real eye pixels in portrait recordings, without upscaling."""
     h,w = frame.shape[:2]
-    scale = min(1, 640/w, 480/h)
+    max_height = 720 if portrait_detail and h > w else 480
+    scale = min(1, 640/w, max_height/h)
     return cv2.resize(frame, (round(w*scale),round(h*scale))) if scale < 1 else frame

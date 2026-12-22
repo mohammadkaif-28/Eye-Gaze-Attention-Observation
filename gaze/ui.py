@@ -13,9 +13,10 @@ from PySide6 import QtCore, QtGui, QtWidgets as W
 from .core import DIRECTIONS, Observation, Timeline, summarize, timestamp
 from .storage import Store
 from .video import saved_frames, camera_frames, resize
-from .vision import Estimator
+from .vision import Estimator, session_thresholds
+from .eye_state import eye_features, classify_eye_states
 from .homefy import HOMEFY, FacialSession
-from .calibration import RecordedCalibration
+from .calibration import RecordedCalibration, FivePointCalibration, DEFAULT_POINTS
 from .eye_visibility import CONSERVATIVE, EXPERIMENTAL, ONE_EYE
 
 
@@ -23,14 +24,17 @@ class Worker(QtCore.QThread):
     preview = QtCore.Signal(object,str)
     result = QtCore.Signal(object,object,str)
 
-    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE, combined=False):
+    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE, combined=False, *, vertical_threshold=None, five_windows=None, portrait_detail=False):
         super().__init__()
         self.root,self.source,self.checkpoint,self.recording=root,source,checkpoint,recording
         self.input_profile, self.threshold = input_profile, threshold
         self.calibrate_requested = Event()
         self.calibration_window = calibration_window
+        self.five_windows = five_windows
+        self.portrait_detail = bool(five_windows is not None and portrait_detail)
         self.eye_visibility = eye_visibility
         self.combined = combined
+        self.vertical_threshold = vertical_threshold
 
     def run(self):
         timeline=Timeline()
@@ -44,15 +48,22 @@ class Worker(QtCore.QThread):
         try:
             live=isinstance(self.source,int)
             calibration=None
-            if self.calibration_window is not None:
+            if self.five_windows is not None:
+                if live or not self.checkpoint or self.calibration_window is not None:
+                    raise ValueError("Five-point mode requires a recorded video, a trained model and no other calibration.")
+                calibration = FivePointCalibration(self.five_windows)
+            elif self.calibration_window is not None:
                 if live or not self.checkpoint:
                     raise ValueError("A recorded calibration interval requires a video and a trained checkpoint")
                 calibration=RecordedCalibration(*self.calibration_window)
                 metadata["recorded_center_calibration_interval"]=[calibration.start,calibration.end]
                 metadata["observation_starts_at_seconds"]=calibration.end
+            eye_samples = []
             if self.combined and not live:
                 facial = FacialSession()
             options = {"face_matrices": True} if facial else {}
+            if self.vertical_threshold is not None:
+                options["vertical_threshold"] = self.vertical_threshold
             estimator=Estimator(self.root/"models"/"face_landmarker.task",self.checkpoint,self.input_profile,self.threshold,self.eye_visibility, **options)
             frames=camera_frames(self.source,self.isInterruptionRequested) if live else saved_frames(self.source)
             if live:
@@ -69,7 +80,10 @@ class Worker(QtCore.QThread):
             for start,end,frame in frames:
                 if self.isInterruptionRequested(): break
                 original = frame
-                frame=resize(frame)
+                frame = resize(frame, portrait_detail=True) if self.portrait_detail else resize(frame)
+                if not processed_frames:
+                    metadata["portrait_detail"] = self.portrait_detail
+                    metadata["analysis_size_wh"] = list(frame.shape[1::-1])
                 if self.calibrate_requested.is_set():
                     self.calibrate_requested.clear()
                     estimator.begin_calibration()
@@ -78,6 +92,8 @@ class Worker(QtCore.QThread):
                 obs,annotated=estimator.process(frame,start)
                 if facial:
                     face_status = facial.process(original, start, end, estimator.face_result)
+                    if calibration:
+                        eye_samples.append(eye_features(estimator.face_result, original.shape))
                 if calibration:
                     obs=calibration.observation(obs,phase)
                 processing_seconds+=time.perf_counter()-tick; processed_frames+=1
@@ -89,7 +105,11 @@ class Worker(QtCore.QThread):
                     for packet in stream.encode(encoded): container.mux(packet)
                 timeline.add(start,end,obs)
                 if start-last_preview >= .1:
-                    detail=estimator.diagnostic_status()
+                    if isinstance(calibration, FivePointCalibration):
+                        state = "Five-point active" if calibration.points else f"Five-point setup: {phase}"
+                        detail = estimator.diagnostic_status(state)
+                    else:
+                        detail = estimator.diagnostic_status()
                     if facial:
                         detail += f" | Homefy face: {face_status}"
                     self.preview.emit(annotated.copy(),f"{timestamp(start)} | {obs.direction} | {obs.status} | {obs.reason}"+("\n"+detail if detail else ""))
@@ -99,6 +119,12 @@ class Worker(QtCore.QThread):
             if facial and processed_frames:
                 metadata["homefy"] = facial.finish()
                 metadata["homefy"]["shared_landmarks"] = True
+                if calibration and not self.isInterruptionRequested():
+                    center = (calibration.windows["center"] if self.five_windows else
+                              [calibration.start, calibration.end])
+                    score_start = calibration.first_scored if self.five_windows else calibration.end
+                    metadata["homefy"]["eye_trial"] = classify_eye_states(
+                        metadata["homefy"]["frames"], eye_samples, center, score_start)
             metadata["stopped_by_user"]=self.isInterruptionRequested()
         except Exception as exc:
             error=f"{type(exc).__name__}: {exc}"
@@ -114,6 +140,12 @@ class Worker(QtCore.QThread):
                 timing_note="Source-time processed FPS includes camera stalls; estimator throughput excludes capture, encoding and display. Session includes calibration.")
             if estimator:
                 metadata.update(estimator.model_metadata())
+            if isinstance(calibration, FivePointCalibration):
+                metadata["five_point_calibration"] = calibration.report()
+                metadata["observation_starts_at_seconds"] = calibration.first_scored
+                metadata["fixed_thresholds_active"] = False
+                if not calibration.points:
+                    timeline = Timeline()
             for obj in (frames,estimator,facial):
                 if obj:
                     try: obj.close()
@@ -172,8 +204,28 @@ class Window(W.QMainWindow):
         for label,value in (("Auto: checkpoint metadata",None),("Columbia eye (legacy checkpoint)","columbia-eye-v1"),("Legacy face checkpoint","legacy-face-v1")):
             self.crop_profile.addItem(label,value)
         options.addWidget(W.QLabel("Model input")); options.addWidget(self.crop_profile)
-        self.direction_threshold=W.QDoubleSpinBox(); self.direction_threshold.setRange(.1,45); self.direction_threshold.setDecimals(2); self.direction_threshold.setValue(15)
-        options.addWidget(W.QLabel("Direction threshold (degrees; validate before use)")); options.addWidget(self.direction_threshold)
+        thresholds = W.QHBoxLayout()
+        layout.addLayout(thresholds)
+        thresholds.addWidget(W.QLabel("Gaze thresholds (trained model)"))
+        self.horizontal_threshold = W.QDoubleSpinBox()
+        self.vertical_threshold = W.QDoubleSpinBox()
+        for name, spin in (("Horizontal (left/right)", self.horizontal_threshold),
+                           ("Vertical (up/down)", self.vertical_threshold)):
+            spin.setRange(.1, 45)
+            spin.setDecimals(2)
+            spin.setSuffix("°")
+            spin.setAccessibleName(name)
+            thresholds.addWidget(W.QLabel(name))
+            thresholds.addWidget(spin)
+        self.baseline_button = W.QPushButton("Baseline 15° / 15°")
+        self.trial_button = W.QPushButton("Experimental 10° / 15°")
+        self.baseline_button.clicked.connect(lambda: self.set_thresholds(15, 15))
+        self.trial_button.clicked.connect(lambda: self.set_thresholds(10, 15))
+        self.set_thresholds(15, 15)
+        thresholds.addWidget(self.baseline_button)
+        thresholds.addWidget(self.trial_button)
+        thresholds.addStretch()
+        self.checkpoint.textChanged.connect(self.update_threshold_controls)
         self.calibrate_button=W.QPushButton("Calibrate center (3 sec)"); self.calibrate_button.setEnabled(False)
         self.calibrate_button.clicked.connect(self.calibrate_center); options.addWidget(self.calibrate_button)
         videocal=W.QHBoxLayout(); layout.addLayout(videocal)
@@ -196,6 +248,21 @@ class Window(W.QMainWindow):
         self.eye_visibility.setAccessibleName("Eye visibility policy")
         self.eye_visibility.setToolTip("Experimental mode permits partially open eyes for a trained image model, retaining a minimum opening. It does not use heuristic iris-position agreement as a gate. Accuracy and closed-eye rejection still need independent validation.")
         videocal.addWidget(self.eye_visibility)
+        multi = W.QHBoxLayout()
+        layout.addLayout(multi)
+        self.five_mode = W.QCheckBox("Five-point calibration (video, experimental)")
+        self.five_edit = W.QPushButton("Set hold times...")
+        self.portrait_detail = W.QCheckBox("Portrait detail (up to 720 px)")
+        self.portrait_detail.setChecked(True)
+        self.portrait_detail.setToolTip("Keep more pixels for small eyes. May increase CPU load and change blink rejection.")
+        self.five_info = W.QLabel()
+        self.five_windows = dict(DEFAULT_POINTS)
+        for widget in (self.five_mode, self.five_edit, self.portrait_detail, self.five_info):
+            multi.addWidget(widget)
+        multi.addStretch()
+        self.five_edit.clicked.connect(self.edit_points)
+        self.five_mode.toggled.connect(self.update_threshold_controls)
+        self.update_threshold_controls()
         split=W.QSplitter(); layout.addWidget(split,1)
         self.preview=W.QLabel("Load a recorded video or start a consented session")
         self.preview.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
@@ -243,6 +310,65 @@ class Window(W.QMainWindow):
         path,_=W.QFileDialog.getOpenFileName(self,"Select video","","Videos (*.mp4 *.avi *.mov *.mkv *.webm);;All files (*)")
         if path: self.start(path)
 
+    def set_thresholds(self, horizontal, vertical):
+        self.horizontal_threshold.setValue(horizontal)
+        self.vertical_threshold.setValue(vertical)
+
+    def edit_points(self):
+        dialog = W.QDialog(self)
+        dialog.setWindowTitle("Five-point calibration | Recorded video")
+        grid = W.QGridLayout(dialog)
+        grid.addWidget(W.QLabel("Use known steady holds. Left/right refer to the unmirrored video.\n"
+                                "Use at least 2 seconds per hold. Only later frames are scored."), 0, 0, 1, 3)
+        grid.addWidget(W.QLabel("Start (s)"), 1, 1)
+        grid.addWidget(W.QLabel("End (s)"), 1, 2)
+        fields = {}
+        for row, (key, times) in enumerate(self.five_windows.items(), 2):
+            grid.addWidget(W.QLabel(key.title()), row, 0)
+            fields[key] = []
+            for col, value in enumerate(times, 1):
+                spin = W.QDoubleSpinBox()
+                spin.setRange(0, 86400)
+                spin.setDecimals(2)
+                spin.setValue(value)
+                spin.setAccessibleName(key + (" start" if col == 1 else " end"))
+                grid.addWidget(spin, row, col)
+                fields[key].append(spin)
+        buttons = W.QDialogButtonBox(W.QDialogButtonBox.Ok | W.QDialogButtonBox.Cancel)
+        def apply():
+            times = {k: tuple(s.value() for s in pair) for k, pair in fields.items()}
+            try:
+                FivePointCalibration(times)
+            except ValueError as exc:
+                return self.notify(exc)
+            self.five_windows = times
+            self.update_threshold_controls()
+            dialog.accept()
+        buttons.accepted.connect(apply)
+        buttons.rejected.connect(dialog.reject)
+        grid.addWidget(buttons, 7, 0, 1, 3)
+        dialog.exec()
+
+    def update_threshold_controls(self):
+        enabled = self.checkpoint.isEnabled() and bool(self.checkpoint.text().strip())
+        idle = self.checkpoint.isEnabled()
+        if not self.checkpoint.text().strip():
+            self.five_mode.setChecked(False)
+        five = self.five_mode.isChecked()
+        self.five_mode.setEnabled(enabled)
+        self.five_edit.setEnabled(enabled and five)
+        self.portrait_detail.setEnabled(enabled and five)
+        if five:
+            self.video_calibration.setChecked(False)
+        self.video_calibration.setEnabled(idle and not five)
+        self.camera_button.setEnabled(idle and not five)
+        self.five_info.setText("   ".join(f"{key.title()} {a:g}-{b:g}s" for key, (a,b)
+                                         in self.five_windows.items()) if five else "")
+        enabled = enabled and not five
+        for widget in (self.horizontal_threshold, self.vertical_threshold,
+                       self.baseline_button, self.trial_button):
+            widget.setEnabled(enabled)
+
     def start(self,source):
         if not self.consent.isChecked(): return self.notify("Confirm consent before starting.")
         if self.worker and self.worker.isRunning(): return
@@ -263,18 +389,23 @@ class Window(W.QMainWindow):
         self.intervals = []
         self.table.setRowCount(0)
         self.summary.clear()
-        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording,self.crop_profile.currentData(),self.direction_threshold.value(),calibration_window,self.eye_visibility.currentData(),self.combined.isChecked() and not isinstance(source,int))
+        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording,self.crop_profile.currentData(),
+                           self.horizontal_threshold.value(), calibration_window, self.eye_visibility.currentData(),
+                           self.combined.isChecked() and not isinstance(source,int),
+                           vertical_threshold=self.vertical_threshold.value(),
+                           five_windows=dict(self.five_windows) if self.five_mode.isChecked() else None,
+                           portrait_detail=self.portrait_detail.isChecked())
         self.worker.preview.connect(self.show_frame)
         self.worker.result.connect(self.completed)
         self.worker.finished.connect(lambda:self.busy(False))
         self.busy(True); self.worker.start()
 
     def busy(self,active):
-        for widget in (self.camera_button,self.video_button,self.model_button,self.checkpoint,self.session_id,self.crop_profile,self.direction_threshold): widget.setEnabled(not active)
+        for widget in (self.camera_button,self.video_button,self.model_button,self.checkpoint,self.session_id,self.crop_profile): widget.setEnabled(not active)
+        self.update_threshold_controls()
         self.combined.setEnabled(not active)
         self.stop_button.setEnabled(active)
         self.calibrate_button.setEnabled(bool(active and self.worker and self.worker.checkpoint and isinstance(self.worker.source,int)))
-        self.video_calibration.setEnabled(not active)
         self.eye_visibility.setEnabled(not active)
         for spin in (self.calibration_from,self.calibration_to): spin.setEnabled(not active and self.video_calibration.isChecked())
 
@@ -327,9 +458,16 @@ class Window(W.QMainWindow):
                   "Left/right refer to the unmirrored image, not the participant's own left/right."]
         if self.metadata.get("checkpoint"):
             lines.append("Gaze runtime: " + self.metadata.get("gaze_runtime", "unrecorded"))
+            horizontal, vertical = session_thresholds(self.metadata)
             center=self.metadata.get("center_yaw_pitch_deg")
             lines += ["Center calibration: NONE" if center is None else f"Center reference: yaw {center[0]:+.2f}, pitch {center[1]:+.2f} deg",
-                      f"Direction threshold: {self.metadata.get('direction_threshold_deg','not recorded')} deg"]
+                      f"Thresholds: horizontal {horizontal}°, vertical {vertical}°"
+                      if None not in (horizontal, vertical) else "Thresholds: not recorded"]
+            if self.metadata.get("five_point_calibration"):
+                start = self.metadata["observation_starts_at_seconds"]
+                lines[-2:] = ["Five-point calibration (experimental) | fixed thresholds off",
+                              f"Scoring starts at {start:.2f} s. Earlier frames excluded."]
+                lines[4] = f"Unavailable after calibration: {max(0, report['unavailable_duration']-start):.2f}s"
             lines += ["Eye visibility: " + self.metadata.get("eye_visibility_policy",{}).get("name",CONSERVATIVE)]
             if self.metadata.get("recorded_center_calibration_interval"):
                 lines += [f"Calibration interval: {self.metadata['recorded_center_calibration_interval']} seconds; these and earlier frames are unscored."]
@@ -338,6 +476,17 @@ class Window(W.QMainWindow):
         if combined:
             self.homefy_frames.clear()
             frames = combined["frames"]
+            trial = combined.get("eye_trial")
+            if trial and trial["available"]:
+                times = trial["durations_s"]
+                count = sum(e["type"] == "blink_candidate" for e in trial["events"])
+                lines[2:2] = [
+                    f"Eye-state trial after calibration | {count} blink candidates",
+                    "  ".join(f"{state}: {times.get(state,0):.2f}s" for state in
+                              ("open", "closed", "uncertain", "unavailable")),
+                    "Experimental bilateral estimates. Gaze and original Homefy labels unchanged."]
+            elif trial:
+                lines.append("Eye-state trial unavailable: " + trial["reason"])
             lines[2:2] = [f"Homefy: {len(frames)} frames, {len(combined['events'])} facial events",
                           f"Both eyes labelled closed: {sum(f['end_s'] - f['start_s'] for f in frames if f['left_eye'] == f['right_eye'] == 'closed'):.2f} s"]
             pos = 0
@@ -349,8 +498,13 @@ class Window(W.QMainWindow):
                 self.homefy_frames[round(start, 8)] = (
                     f"Shared gaze: {self.intervals[pos].direction} | Homefy face: {frame['status']} "
                     f"| Eyes L/R: {frame['left_eye']} / {frame['right_eye']} "
-                    f"| Face reliability: {score if score is not None else 'unavailable'} "
+                    + (f"| Eye trial: {frame['eye_trial']} " if "eye_trial" in frame else "")
+                    + f"| Face reliability: {score if score is not None else 'unavailable'} "
                     f"| Face reason: {frame['reasons'] or 'none'}")
+            if trial and trial["available"]:
+                lines.append("Experimental bilateral events")
+                for event in trial["events"]:
+                    lines.append(f"{event['start_s']:.2f}-{event['end_s']:.2f}s  {event['type']}")
             lines.append("Homefy facial events")
             for event in combined["events"]:
                 lines.append(f"{event['start_ms']/1000:.2f}s  {event['side']} {event['type']}  {event['note'] or ''}")

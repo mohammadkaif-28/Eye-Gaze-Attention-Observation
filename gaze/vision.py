@@ -16,7 +16,7 @@ def classify(horizontal, vertical):
 
 
 class Estimator:
-    def __init__(self, model, checkpoint=None, input_profile=None, threshold=15, eye_visibility=CONSERVATIVE):
+    def __init__(self, model, checkpoint=None, input_profile=None, threshold=15, eye_visibility=CONSERVATIVE, *, face_matrices=False):
         if eye_visibility not in POLICIES:
             raise ValueError("Unknown eye visibility policy")
         if eye_visibility != CONSERVATIVE and not checkpoint:
@@ -27,6 +27,7 @@ class Estimator:
         from mediapipe.tasks.python import BaseOptions
         from mediapipe.tasks.python.vision import FaceLandmarker, FaceLandmarkerOptions, RunningMode
         self.last_ms = -1
+        self.face_result = None
         self.predictor = None
         self.haar = None
         self.calibration_samples = None
@@ -42,7 +43,7 @@ class Estimator:
         # Validate checkpoint/profile first; do not leave a detector allocated on failure.
         self.detector = FaceLandmarker.create_from_options(FaceLandmarkerOptions(
             base_options=BaseOptions(model_asset_path=str(model), delegate=BaseOptions.Delegate.CPU),
-            running_mode=RunningMode.VIDEO, num_faces=2,
+            running_mode=RunningMode.VIDEO, num_faces=2, output_facial_transformation_matrixes=face_matrices,
             min_face_detection_confidence=.65, min_face_presence_confidence=.65,
             min_tracking_confidence=.65))
 
@@ -90,8 +91,10 @@ class Estimator:
         h, w = frame.shape[:2]
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         self.last_ms = max(self.last_ms+1, round(seconds*1000))
+        self.face_result = None
         result = self.detector.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB,
             data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)), self.last_ms)
+        self.face_result = result
         if not result.face_landmarks:
             return Observation(status="face not detected", reason="face missing or occluded"), frame
         if len(result.face_landmarks) != 1:

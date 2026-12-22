@@ -2,11 +2,26 @@
 
 A desktop research prototype that estimates coarse gaze direction, records timestamped observations, and supports video-assisted human review.
 
-**Developer:** MD Kaif | **Progress updated:** 21 December 2026
+**Developer:** MD Kaif | **Progress updated:** 22 December 2026
 
 The desktop application analyses recorded video or a webcam session, estimates coarse gaze direction and exports timestamped intervals for review. Gaze direction alone cannot establish attention or eye contact.
 
-**Current milestone.** ResNet18 runs in the GUI through ONNX Runtime on a Windows laptop CPU. On the project's participant-separated MPIIFaceGaze holdout, its mean angular error was **7.404 degrees**. Across 2,841 test images its ONNX export reproduced all PyTorch direction labels. Supervised and distilled MobileNet models also passed export verification. ResNet18 remains the accuracy reference. [Model comparison](docs/results/distillation_20261206/three_model_comparison.csv) · [FP32 conversion results](docs/ONNX_FP32_RESULTS_20261210.md)
+## Combined video analysis with Homefy | 22 December 2026
+
+Select **Homefy (video)** and **Analyse video** to run both modules on a single recorded video. One MediaPipe face detector supplies landmarks to both modules. The saved session includes gaze intervals, frame-level eye states and facial events. Manual CSV import is optional. Webcam analysis remains gaze-only.
+
+[Setup, compatibility patch and experiment details](docs/HOMEFY_INTEGRATION.md)
+
+| Development check | Result |
+| --- | --- |
+| Timeline alignment | All 3,978 frames matched across two recordings |
+| Center calibration | Up-labelled time increased from zero to 4.37 s and 13.00 s in separate recordings |
+| Horizontal threshold experiment | On a confirmed 5 s rightward hold, matching time rose from 0 to 4.97 s. The 10-degree horizontal rule is offline only. The GUI retains 15 degrees. |
+| Open eyes while looking down | Homefy reported both eyes closed for 10.14 of 11 confirmed seconds. Keep the two outputs independent pending validation. |
+
+These are development observations. Independent participant testing and Raspberry Pi measurements remain open.
+
+**Gaze baseline.** ResNet18 runs in the GUI through ONNX Runtime on a Windows laptop CPU. On the project's participant-separated MPIIFaceGaze holdout, its mean angular error was **7.404 degrees**. Across 2,841 test images its ONNX export reproduced all PyTorch direction labels. Supervised and distilled MobileNet models also passed export verification. ResNet18 remains the accuracy reference. [Model comparison](docs/results/distillation_20261206/three_model_comparison.csv) · [FP32 conversion results](docs/ONNX_FP32_RESULTS_20261210.md)
 
 ### What the laptop measurements cover
 
@@ -47,7 +62,7 @@ The recorded-video reference uses ResNet18 ONNX, a 15-degree direction threshold
 
 ### Next milestones
 
-1. Inspect pitch during the 1.39 s of incorrect towards-camera predictions, then evaluate frozen settings on fresh participants. The subsequent team milestone is timestamp-aligned comparison with the Homefy facial movement tracker before sharing a detector.
+1. Validate the horizontal threshold trial on unseen participants and check false side glances during lens-facing holds. Compare genuine blinks with open-eye downward gaze before using eyelid state to filter gaze.
 2. Run the same saved video and live workflow on **Raspberry Pi 5, 8 GB, 64-bit Raspberry Pi OS** once available. Agree acceptance criteria and measure latency, overall FPS, CPU use, RAM and sustained thermal behaviour. Consider Jetson Orin Nano if measured Pi performance falls short.
 3. Evaluate INT8 with training-only calibration, validation-based configuration selection and a held-out FP32 comparison. Investigate FGI-Net as a separate lightweight candidate.
 4. Complete RT-GENE preparation and train a separate gaze model on Kaggle. Evaluate RT-BENE separately for blink/eye-state detection.

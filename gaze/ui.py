@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from fractions import Fraction
+import csv
 import json
 from pathlib import Path
 import time
@@ -13,6 +14,7 @@ from .core import DIRECTIONS, Observation, Timeline, summarize, timestamp
 from .storage import Store
 from .video import saved_frames, camera_frames, resize
 from .vision import Estimator
+from .homefy import HOMEFY, FacialSession
 from .calibration import RecordedCalibration
 from .eye_visibility import CONSERVATIVE, EXPERIMENTAL, ONE_EYE
 
@@ -21,17 +23,18 @@ class Worker(QtCore.QThread):
     preview = QtCore.Signal(object,str)
     result = QtCore.Signal(object,object,str)
 
-    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE):
+    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE, combined=False):
         super().__init__()
         self.root,self.source,self.checkpoint,self.recording=root,source,checkpoint,recording
         self.input_profile, self.threshold = input_profile, threshold
         self.calibrate_requested = Event()
         self.calibration_window = calibration_window
         self.eye_visibility = eye_visibility
+        self.combined = combined
 
     def run(self):
         timeline=Timeline()
-        estimator=container=frames=None
+        estimator=container=frames=facial=None
         error=""
         processed_frames=0; processing_seconds=0.; first_frame_time=None; last_frame_time=None
         metadata=dict(source=str(self.source),created_utc=datetime.now(timezone.utc).isoformat(),
@@ -47,7 +50,10 @@ class Worker(QtCore.QThread):
                 calibration=RecordedCalibration(*self.calibration_window)
                 metadata["recorded_center_calibration_interval"]=[calibration.start,calibration.end]
                 metadata["observation_starts_at_seconds"]=calibration.end
-            estimator=Estimator(self.root/"models"/"face_landmarker.task",self.checkpoint,self.input_profile,self.threshold,self.eye_visibility)
+            if self.combined and not live:
+                facial = FacialSession()
+            options = {"face_matrices": True} if facial else {}
+            estimator=Estimator(self.root/"models"/"face_landmarker.task",self.checkpoint,self.input_profile,self.threshold,self.eye_visibility, **options)
             frames=camera_frames(self.source,self.isInterruptionRequested) if live else saved_frames(self.source)
             if live:
                 container=av.open(str(self.recording),mode="w")
@@ -62,6 +68,7 @@ class Worker(QtCore.QThread):
             last_preview=-1
             for start,end,frame in frames:
                 if self.isInterruptionRequested(): break
+                original = frame
                 frame=resize(frame)
                 if self.calibrate_requested.is_set():
                     self.calibrate_requested.clear()
@@ -69,6 +76,8 @@ class Worker(QtCore.QThread):
                 phase=calibration.before_frame(estimator,start) if calibration else "observation"
                 tick=time.perf_counter()
                 obs,annotated=estimator.process(frame,start)
+                if facial:
+                    face_status = facial.process(original, start, end, estimator.face_result)
                 if calibration:
                     obs=calibration.observation(obs,phase)
                 processing_seconds+=time.perf_counter()-tick; processed_frames+=1
@@ -81,10 +90,15 @@ class Worker(QtCore.QThread):
                 timeline.add(start,end,obs)
                 if start-last_preview >= .1:
                     detail=estimator.diagnostic_status()
+                    if facial:
+                        detail += f" | Homefy face: {face_status}"
                     self.preview.emit(annotated.copy(),f"{timestamp(start)} | {obs.direction} | {obs.status} | {obs.reason}"+("\n"+detail if detail else ""))
                     last_preview=start
             if calibration and not self.isInterruptionRequested():
                 calibration.finish(estimator,last_frame_time)
+            if facial and processed_frames:
+                metadata["homefy"] = facial.finish()
+                metadata["homefy"]["shared_landmarks"] = True
             metadata["stopped_by_user"]=self.isInterruptionRequested()
         except Exception as exc:
             error=f"{type(exc).__name__}: {exc}"
@@ -100,7 +114,7 @@ class Worker(QtCore.QThread):
                 timing_note="Source-time processed FPS includes camera stalls; estimator throughput excludes capture, encoding and display. Session includes calibration.")
             if estimator:
                 metadata.update(estimator.model_metadata())
-            for obj in (frames,estimator):
+            for obj in (frames,estimator,facial):
                 if obj:
                     try: obj.close()
                     except Exception: pass
@@ -118,6 +132,7 @@ class Window(W.QMainWindow):
         super().__init__()
         self.root=root
         self.store=Store(root/"sessions"/"observations.sqlite3")
+        self.homefy_frames = {}
         self.worker=None; self.session=None; self.intervals=[]; self.review_frames=None
         self.setWindowTitle("Eye Gaze · Observation & Review")
         self.resize(1200,850)
@@ -134,6 +149,9 @@ class Window(W.QMainWindow):
         self.camera_index=W.QSpinBox(); self.camera_index.setRange(0,10)
         controls.addWidget(W.QLabel("Camera")); controls.addWidget(self.camera_index)
         self.camera_button=W.QPushButton("Start webcam + local recording")
+        self.combined = W.QCheckBox("Homefy (video)")
+        self.combined.setChecked((HOMEFY / "engine.py").is_file())
+        controls.addWidget(self.combined)
         self.video_button=W.QPushButton("Analyse video")
         self.stop_button=W.QPushButton("Stop"); self.stop_button.setEnabled(False)
         for b in (self.camera_button,self.video_button,self.stop_button): controls.addWidget(b)
@@ -142,6 +160,9 @@ class Window(W.QMainWindow):
         self.stop_button.clicked.connect(self.stop)
         modelrow=W.QHBoxLayout(); layout.addLayout(modelrow)
         self.checkpoint=W.QLineEdit(); self.checkpoint.setPlaceholderText("Optional trained .pt or .onnx; blank uses landmark baseline")
+        reference = root / "runs/onnx_fp32_20261210/resnet18_v2/model.onnx"
+        if self.combined.isChecked() and reference.is_file():
+            self.checkpoint.setText(str(reference))
         modelrow.addWidget(self.checkpoint)
         pick=W.QPushButton("Select trained model"); modelrow.addWidget(pick)
         pick.clicked.connect(self.pick_model)
@@ -186,7 +207,7 @@ class Window(W.QMainWindow):
         self.status.setWordWrap(True); layout.addWidget(self.status)
         row=W.QHBoxLayout(); layout.addLayout(row)
         self.history=W.QComboBox(); row.addWidget(self.history,1)
-        for label,callback in (("Open session",self.open_session),("Play / pause review",self.toggle_play),
+        for label,callback in (("Open session",self.open_session),("Load Homefy timeline",self.load_homefy_timeline),("Play / pause review",self.toggle_play),
                                ("Export JSON",lambda:self.export("json")),("Export CSV",lambda:self.export("csv")),
                                ("Delete session",self.delete_session)):
             button=W.QPushButton(label); button.clicked.connect(callback); row.addWidget(button)
@@ -237,8 +258,12 @@ class Window(W.QMainWindow):
             calibration_window=(self.calibration_from.value(),self.calibration_to.value())
             try: RecordedCalibration(*calibration_window)
             except ValueError as exc: return self.notify(exc)
+        self.homefy_frames.clear()
         self.session=session
-        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording,self.crop_profile.currentData(),self.direction_threshold.value(),calibration_window,self.eye_visibility.currentData())
+        self.intervals = []
+        self.table.setRowCount(0)
+        self.summary.clear()
+        self.worker=Worker(self.root,source,self.checkpoint.text().strip() or None,recording,self.crop_profile.currentData(),self.direction_threshold.value(),calibration_window,self.eye_visibility.currentData(),self.combined.isChecked() and not isinstance(source,int))
         self.worker.preview.connect(self.show_frame)
         self.worker.result.connect(self.completed)
         self.worker.finished.connect(lambda:self.busy(False))
@@ -246,6 +271,7 @@ class Window(W.QMainWindow):
 
     def busy(self,active):
         for widget in (self.camera_button,self.video_button,self.model_button,self.checkpoint,self.session_id,self.crop_profile,self.direction_threshold): widget.setEnabled(not active)
+        self.combined.setEnabled(not active)
         self.stop_button.setEnabled(active)
         self.calibrate_button.setEnabled(bool(active and self.worker and self.worker.checkpoint and isinstance(self.worker.source,int)))
         self.video_calibration.setEnabled(not active)
@@ -274,6 +300,8 @@ class Window(W.QMainWindow):
                 self.refresh_history(); self.history.setCurrentText(self.session)
                 self.display(self.session)
                 self.status.setText("Partial session saved" if error else "Session saved · click an interval to review")
+            else:
+                self.session = None
             if error: self.notify(error)
         except Exception as exc: self.notify(f"Could not save session: {exc}")
 
@@ -285,6 +313,8 @@ class Window(W.QMainWindow):
 
     def display(self,session):
         self.pause_review()
+        if session != self.session:
+            self.homefy_frames.clear()
         self.metadata,self.intervals=self.store.load(session); self.session=session
         report=summarize(self.intervals)
         lines=["MACHINE SESSION SUMMARY",f"Session: {session}",f"Total: {report['total_duration']:.2f}s",
@@ -304,6 +334,26 @@ class Window(W.QMainWindow):
             if self.metadata.get("recorded_center_calibration_interval"):
                 lines += [f"Calibration interval: {self.metadata['recorded_center_calibration_interval']} seconds; these and earlier frames are unscored."]
         lines += ["",report["confidence_note"],"", "Targets: not calibrated; person/object attribution unavailable."]
+        combined = self.metadata.get("homefy")
+        if combined:
+            self.homefy_frames.clear()
+            frames = combined["frames"]
+            lines[2:2] = [f"Homefy: {len(frames)} frames, {len(combined['events'])} facial events",
+                          f"Both eyes labelled closed: {sum(f['end_s'] - f['start_s'] for f in frames if f['left_eye'] == f['right_eye'] == 'closed'):.2f} s"]
+            pos = 0
+            for frame in frames:
+                start = frame["start_s"]
+                while pos + 1 < len(self.intervals) and self.intervals[pos].end <= start + 1e-8:
+                    pos += 1
+                score = frame["reliability_score"]
+                self.homefy_frames[round(start, 8)] = (
+                    f"Shared gaze: {self.intervals[pos].direction} | Homefy face: {frame['status']} "
+                    f"| Eyes L/R: {frame['left_eye']} / {frame['right_eye']} "
+                    f"| Face reliability: {score if score is not None else 'unavailable'} "
+                    f"| Face reason: {frame['reasons'] or 'none'}")
+            lines.append("Homefy facial events")
+            for event in combined["events"]:
+                lines.append(f"{event['start_ms']/1000:.2f}s  {event['side']} {event['type']}  {event['note'] or ''}")
         self.summary.setPlainText("\n".join(lines))
         reviews={r["observation_id"]:r for r in self.store.reviews(session)}
         self.table.setRowCount(len(self.intervals))
@@ -313,6 +363,44 @@ class Window(W.QMainWindow):
                     f"{record['confidence_label']} ({interval.confidence:.2f})",interval.reason,
                     json.dumps(reviews[n],ensure_ascii=False) if n in reviews else "Not reviewed"]
             for col,value in enumerate(values): self.table.setItem(n,col,W.QTableWidgetItem(value))
+
+    def load_homefy_timeline(self):
+        if self.worker and self.worker.isRunning():
+            return self.notify("Stop analysis before reviewing.")
+        if not self.session:
+            return self.notify("Open the matching saved gaze session first.")
+        path, _ = W.QFileDialog.getOpenFileName(self, "Open aligned Homefy timeline", "", "CSV (*.csv)")
+        if not path:
+            return
+        try:
+            frames = {}
+            with open(path, newline="", encoding="utf-8-sig") as file:
+                for row in csv.DictReader(file):
+                    if row["session_id"] != self.session:
+                        raise ValueError("Choose the timeline for the open gaze session.")
+                    start = round(float(row["start_s"]), 8)
+                    if start in frames:
+                        raise ValueError("Duplicate frame timestamp.")
+                    mode = "Shared" if "homefy_original_ms" not in row else "Independent"
+                    score = format(float(row["face_score"]), ".3f") if row["face_score"] else "unavailable"
+                    frames[start] = (
+                        f"{mode} gaze: {row['gaze_direction']} | Homefy face: {row['face_status']} "
+                        f"| Eyes L/R: {row['left_eye']} / {row['right_eye']} "
+                        f"| Face reliability: {score} "
+                        f"| Face reason: {row['face_reasons'] or 'none'}"
+                    )
+            if not frames or len(frames) != self.metadata.get("processed_frames"):
+                raise ValueError("Frame count differs from the open gaze session.")
+            self.homefy_frames = frames
+            self.seek(max(0, self.table.currentRow()))
+        except (OSError, ValueError, KeyError, csv.Error) as exc:
+            self.notify(f"Could not load Homefy timeline: {exc}")
+
+    def review_text(self, start):
+        text = f"Review {timestamp(start)}"
+        if self.homefy_frames:
+            text += " | " + self.homefy_frames.get(round(start, 8), "No aligned Homefy frame")
+        return text
 
     def pause_review(self):
         self.timer.stop()
@@ -328,7 +416,7 @@ class Window(W.QMainWindow):
             self.review_frames=saved_frames(self.metadata["review_video"])
             for start,end,frame in self.review_frames:
                 if end>target:
-                    self.show_frame(frame,f"Review {timestamp(start)} · source video")
+                    self.show_frame(frame,self.review_text(start))
                     break
             self.playback_position=target
         except Exception as exc:
@@ -344,7 +432,7 @@ class Window(W.QMainWindow):
     def next_frame(self):
         try:
             start,end,frame=next(self.review_frames)
-            self.show_frame(frame,f"Review {timestamp(start)}")
+            self.show_frame(frame,self.review_text(start))
             self.timer.start(max(1,round((end-start)*1000)))
         except StopIteration: self.pause_review()
         except Exception as exc:

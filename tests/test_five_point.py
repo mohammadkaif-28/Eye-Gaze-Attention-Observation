@@ -82,8 +82,12 @@ class FivePointTests(unittest.TestCase):
                 self.assertFalse(win.video_calibration.isChecked())
                 self.assertFalse(win.horizontal_threshold.isEnabled())
                 self.assertTrue(win.five_edit.isEnabled())
+                self.assertTrue(win.auto_stable.isEnabled())
+                self.assertFalse(win.auto_stable.isChecked())
+                win.auto_stable.click()
                 self.assertFalse(win.camera_button.isEnabled())
                 win.five_mode.click()
+                self.assertFalse(win.auto_stable.isEnabled())
                 self.assertTrue(win.camera_button.isEnabled())
                 self.assertTrue(win.vertical_threshold.isEnabled())
             finally:
@@ -136,3 +140,103 @@ class FivePointTests(unittest.TestCase):
                     frame(cal, t/10, POINTS[key])
         with self.assertRaisesRegex(ValueError, "down.*0/40.*24.*neither eye"):
             frame(cal,25,(0,0))
+
+    def test_transition_identifies_window_and_rejects_mixed_hold(self):
+        cal = FivePointCalibration(DEFAULT_POINTS)
+        for key, (a, b) in DEFAULT_POINTS.items():
+            for t in range(a*10, b*10):
+                target = "right" if key == "up" and t < 174 else key
+                frame(cal, t/10, POINTS[target])
+        with self.assertRaisesRegex(ValueError, r"Unstable up hold .*16-20 s.*Set hold times"):
+            frame(cal, 25, POINTS["center"])
+        self.assertFalse(cal.points)
+
+    def test_failed_analysis_clears_old_selection(self):
+        from unittest.mock import patch
+        os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+        from gaze.ui import Window, W
+        app = W.QApplication.instance() or W.QApplication([])
+        with tempfile.TemporaryDirectory() as root:
+            win = Window(Path(root))
+            try:
+                win.history.addItem("previous")
+                win.session = "pending"
+                with patch.object(win, "notify"):
+                    win.completed([], {"source":"fresh.mp4"}, "Unstable up hold")
+                self.assertIsNone(win.session)
+                self.assertEqual(win.history.currentIndex(), -1)
+                self.assertIn("fresh.mp4",win.summary.toPlainText())
+                self.assertEqual(win.history.count(), 1)
+            finally:
+                win.close()
+
+
+class StableHoldTests(unittest.TestCase):
+    def prepare(self, missing=None, wrong=None):
+        from gaze.calibration import StableFivePointCalibration
+        cal = StableFivePointCalibration(DEFAULT_POINTS)
+        eye = dict(width_px=40, aperture_px=8, aperture_ratio=.2)
+        for key,(a,b) in DEFAULT_POINTS.items():
+            for i in range(a*10,b*10):
+                target = "right" if key == "up" and i < 175 else key
+                if key == wrong:
+                    target = "center"
+                x,y = POINTS[target]
+                blink = key == missing or i % 10 == 4
+                eyes = [eye, dict(eye, aperture_px=0) if blink else eye]
+                fake = SimpleNamespace(last_diagnostics=dict(yaw_deg=x,pitch_deg=y,eyes=eyes))
+                phase = cal.before_frame(fake,i/10)
+                obs = cal.observation(Observation("left","valid",.9),phase)
+                self.assertEqual(obs.direction, "indeterminate")
+        return cal
+
+    def test_transition_blinks_and_separate_scoring(self):
+        cal = self.prepare()
+        self.assertEqual(frame(cal,25,POINTS["down"]).direction, "down")
+        report = cal.report()
+        # An excluded blink can sit at the edge of the search result.
+        self.assertGreaterEqual(cal.samples["up"][0][0],17.5)
+        for key, rows in cal.samples.items():
+            a,b = report["windows_seconds"][key]
+            self.assertAlmostEqual(b-a,2)
+            for t,x,y in rows:
+                self.assertTrue(a <= t < b)
+                self.assertNotEqual(round(t*10) % 10,4)
+                self.assertEqual((x,y), POINTS[key])
+        self.assertEqual(report["search_windows_seconds"]["up"],[16,20])
+        self.assertEqual(report["first_scored_seconds"],25)
+        self.assertEqual(report["valid_samples"]["center"],18)
+        self.assertEqual(report["total_samples"]["center"],20)
+        self.assertEqual(report["prototypes_deg"]["up"],list(POINTS["up"]))
+        before = json.dumps(report)
+        frame(cal,26,POINTS["right"])
+        self.assertEqual(json.dumps(cal.report()),before)
+
+    def test_no_fallback_to_scored_frames(self):
+        for cal in [self.prepare(missing="down"), self.prepare(wrong="down")]:
+            with self.assertRaisesRegex(ValueError,"No stable down"):
+                frame(cal,25,POINTS["down"])
+            self.assertFalse(cal.points)
+            self.assertIsNone(cal.first_scored)
+
+    def test_sparse_tracking_rejected(self):
+        cal = self.prepare()
+        cal.frames["center"] = cal.frames["center"][:6]
+        with self.assertRaisesRegex(ValueError,"No stable center"):
+            frame(cal,25,POINTS["center"])
+
+    def test_unstable_range_cannot_pass(self):
+        cal = self.prepare()
+        cal.frames["left"] = [(t, (-19 + 9*(-1)**i, -7), None)
+                              for i,(t,_,_) in enumerate(cal.frames["left"])]
+        with self.assertRaisesRegex(ValueError,"No stable left"):
+            frame(cal,25,POINTS["left"])
+
+    def test_last_search_range_kept_unscored(self):
+        cal = self.prepare()
+        self.assertIsNone(cal.first_scored)
+        frame(cal,25.03,POINTS["center"])
+        report = json.loads(json.dumps(cal.report()))
+        self.assertLess(report["windows_seconds"]["down"][1],25)
+        self.assertEqual(report["first_scored_seconds"],25.03)
+        self.assertEqual(report["search_windows_seconds"]["down"],[21,25])

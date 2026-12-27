@@ -16,7 +16,7 @@ from .video import saved_frames, camera_frames, resize
 from .vision import Estimator, session_thresholds
 from .eye_state import eye_features, classify_eye_states
 from .homefy import HOMEFY, FacialSession
-from .calibration import RecordedCalibration, FivePointCalibration, DEFAULT_POINTS
+from .calibration import RecordedCalibration, FivePointCalibration, StableFivePointCalibration, DEFAULT_POINTS
 from .eye_visibility import CONSERVATIVE, EXPERIMENTAL, ONE_EYE
 
 
@@ -24,13 +24,14 @@ class Worker(QtCore.QThread):
     preview = QtCore.Signal(object,str)
     result = QtCore.Signal(object,object,str)
 
-    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE, combined=False, *, vertical_threshold=None, five_windows=None, portrait_detail=False):
+    def __init__(self, root, source, checkpoint, recording, input_profile=None, threshold=15, calibration_window=None, eye_visibility=CONSERVATIVE, combined=False, *, vertical_threshold=None, five_windows=None, portrait_detail=False, auto_stable=False):
         super().__init__()
         self.root,self.source,self.checkpoint,self.recording=root,source,checkpoint,recording
         self.input_profile, self.threshold = input_profile, threshold
         self.calibrate_requested = Event()
         self.calibration_window = calibration_window
         self.five_windows = five_windows
+        self.auto_stable = auto_stable
         self.portrait_detail = bool(five_windows is not None and portrait_detail)
         self.eye_visibility = eye_visibility
         self.combined = combined
@@ -51,7 +52,8 @@ class Worker(QtCore.QThread):
             if self.five_windows is not None:
                 if live or not self.checkpoint or self.calibration_window is not None:
                     raise ValueError("Five-point mode requires a recorded video, a trained model and no other calibration.")
-                calibration = FivePointCalibration(self.five_windows)
+                mode = StableFivePointCalibration if self.auto_stable else FivePointCalibration
+                calibration = mode(self.five_windows)
             elif self.calibration_window is not None:
                 if live or not self.checkpoint:
                     raise ValueError("A recorded calibration interval requires a video and a trained checkpoint")
@@ -255,9 +257,12 @@ class Window(W.QMainWindow):
         self.portrait_detail = W.QCheckBox("Portrait detail (up to 720 px)")
         self.portrait_detail.setChecked(True)
         self.portrait_detail.setToolTip("Keep more pixels for small eyes. May increase CPU load and change blink rejection.")
+        self.auto_stable = W.QCheckBox("Auto stable holds (2 s)")
+        self.auto_stable.setToolTip("Find a steady 2 s interval inside each target range. "
+                                    "Scoring still starts after the last original range.")
         self.five_info = W.QLabel()
         self.five_windows = dict(DEFAULT_POINTS)
-        for widget in (self.five_mode, self.five_edit, self.portrait_detail, self.five_info):
+        for widget in (self.five_mode, self.five_edit, self.auto_stable, self.portrait_detail, self.five_info):
             multi.addWidget(widget)
         multi.addStretch()
         self.five_edit.clicked.connect(self.edit_points)
@@ -318,7 +323,9 @@ class Window(W.QMainWindow):
         dialog = W.QDialog(self)
         dialog.setWindowTitle("Five-point calibration | Recorded video")
         grid = W.QGridLayout(dialog)
-        grid.addWidget(W.QLabel("Use known steady holds. Left/right refer to the unmirrored video.\n"
+        hint = ("Auto selects 2 steady seconds per range." if self.auto_stable.isChecked()
+                else "Use known steady holds.")
+        grid.addWidget(W.QLabel(hint + " Left/right refer to the unmirrored video.\n"
                                 "Use at least 2 seconds per hold. Only later frames are scored."), 0, 0, 1, 3)
         grid.addWidget(W.QLabel("Start (s)"), 1, 1)
         grid.addWidget(W.QLabel("End (s)"), 1, 2)
@@ -356,6 +363,7 @@ class Window(W.QMainWindow):
             self.five_mode.setChecked(False)
         five = self.five_mode.isChecked()
         self.five_mode.setEnabled(enabled)
+        self.auto_stable.setEnabled(enabled and five)
         self.five_edit.setEnabled(enabled and five)
         self.portrait_detail.setEnabled(enabled and five)
         if five:
@@ -394,6 +402,7 @@ class Window(W.QMainWindow):
                            self.combined.isChecked() and not isinstance(source,int),
                            vertical_threshold=self.vertical_threshold.value(),
                            five_windows=dict(self.five_windows) if self.five_mode.isChecked() else None,
+                           auto_stable=self.five_mode.isChecked() and self.auto_stable.isChecked(),
                            portrait_detail=self.portrait_detail.isChecked())
         self.worker.preview.connect(self.show_frame)
         self.worker.result.connect(self.completed)
@@ -433,6 +442,11 @@ class Window(W.QMainWindow):
                 self.status.setText("Partial session saved" if error else "Session saved · click an interval to review")
             else:
                 self.session = None
+                self.history.setCurrentIndex(-1)
+                self.metadata = {}
+                self.status.setText("No session saved. Check the recording and calibration settings.")
+                if error:
+                    self.summary.setPlainText(f"Analysis failed: {Path(metadata['source']).name}\n\n{error}")
             if error: self.notify(error)
         except Exception as exc: self.notify(f"Could not save session: {exc}")
 
@@ -467,6 +481,11 @@ class Window(W.QMainWindow):
                 start = self.metadata["observation_starts_at_seconds"]
                 lines[-2:] = ["Five-point calibration (experimental) | fixed thresholds off",
                               f"Scoring starts at {start:.2f} s. Earlier frames excluded."]
+                fit = self.metadata["five_point_calibration"]
+                if fit.get("selection_method"):
+                    lines.append("Auto stable holds (seconds)")
+                    for key, (a, b) in fit["windows_seconds"].items():
+                        lines.append(f"{key.title()} {a:.2f} - {b:.2f}")
                 lines[4] = f"Unavailable after calibration: {max(0, report['unavailable_duration']-start):.2f}s"
             lines += ["Eye visibility: " + self.metadata.get("eye_visibility_policy",{}).get("name",CONSERVATIVE)]
             if self.metadata.get("recorded_center_calibration_interval"):
@@ -603,7 +622,9 @@ class Window(W.QMainWindow):
     def export(self,extension):
         if not self.session: return self.notify("Open a saved session first.")
         if self.worker and self.worker.isRunning(): return self.notify("Stop analysis before exporting.")
-        path,_=W.QFileDialog.getSaveFileName(self,"Export observations",f"observations.{extension}",f"{extension.upper()} (*.{extension})")
+        source = Path(str(self.metadata.get("source", ""))).name
+        title = f"Export {self.session} | {source}"
+        path,_=W.QFileDialog.getSaveFileName(self,title,f"observations.{extension}",f"{extension.upper()} (*.{extension})")
         if path:
             try:
                 self.store.export(self.session,path)

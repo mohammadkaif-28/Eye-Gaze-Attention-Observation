@@ -2,11 +2,11 @@
 
 A desktop research prototype that estimates coarse gaze direction, records timestamped observations, and supports video-assisted human review.
 
-**Developer:** MD Kaif | **Progress updated:** 22 December 2026
+**Developer:** MD Kaif | **Progress updated:** 27 December 2026
 
 The desktop application analyses recorded video or a webcam session, estimates coarse gaze direction and exports timestamped intervals for review. Gaze direction alone cannot establish attention or eye contact.
 
-## Development results | 22 December 2026
+## Development results | 27 December 2026
 
 **ResNet18 ONNX FP32 remains the gaze reference.** Three participants contributed development recordings. The results below cover different subsets. The calibration settings and eye-state rules were developed using these recordings, so they still need independent validation.
 
@@ -23,6 +23,10 @@ The desktop application analyses recorded video or a webcam session, estimates c
 ## Five-point calibration for recorded video (experimental)
 
 With a trained checkpoint, select **Five-point calibration** and **Set hold times...** to enter five known targets. Only frames after the final hold count towards the test. The saved JSON includes a separate `post_calibration_summary`. Keep this option off for the fixed-threshold baseline. [Recording schedule, method and limitations](docs/HOMEFY_INTEGRATION.md#five-point-calibration-for-recorded-video-experimental)
+
+Enable **Auto stable holds (2 s)** to search within each labelled range in 0.1 s steps. Leave it off to use the full manual holds. Check the order and times against the recording first. The app cannot infer the intended target from an arbitrary video. Scoring starts after the last original range even if a shorter hold ends early.
+
+The experimental selector filters poor tracking, possible blinks using both eye openings, and angular outliers. It requires at least 10 retained frames, 75% coverage by frame count, 1.6 s of span, no gap above 0.35 s, 90th percentile angular spread at most 6 degrees and drift at most 4 degrees. It ranks qualifying windows by spread, drift and missing fraction, then checks target separation. If selection fails, check **Set hold times...** or repeat the recording. Do not borrow scored frames for setup. The session summary shows the chosen times. JSON under `metadata.five_point_calibration` includes original `search_windows_seconds`, selected `windows_seconds` and `selection` diagnostics.
 
 ## Combined video analysis with Homefy | 22 December 2026
 

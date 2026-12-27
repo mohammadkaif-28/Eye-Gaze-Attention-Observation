@@ -84,8 +84,13 @@ class FivePointCalibration:
                     "Check hold times and use a clear, closer view of the eyes.")
             angles = np.asarray(samples)[:, 1:]
             point = np.median(angles, axis=0)
-            if np.percentile(np.linalg.norm(angles - point, axis=1), 80) > 6:
-                raise ValueError(f"Unstable {key} hold. Choose a steadier interval.")
+            spread = np.percentile(np.linalg.norm(angles - point, axis=1), 80)
+            if spread > 6:
+                raise ValueError(
+                    f"Unstable {key} hold ({start:g}-{end:g} s). "
+                    f"Angular spread {spread:.1f} degrees (80th percentile, limit 6). "
+                    "Use Set hold times to select at least 2 steady seconds on that target. "
+                    "Exclude transitions and check adjacent holds.")
             points[key] = point.tolist()
         x, y = points["center"]
         for key, gap in (("left", x-points["left"][0]), ("right", points["right"][0]-x),
@@ -137,3 +142,104 @@ class FivePointCalibration:
                     prototypes_deg=self.points, valid_samples={k: len(v) for k,v in self.samples.items()},
                     total_samples=self.counts, rejection_counts={k: dict(v) for k,v in self.rejections.items()},
                     first_scored_seconds=self.first_scored)
+
+
+class StableFivePointCalibration(FivePointCalibration):
+    """Search only inside labelled setup holds. Never move the scoring boundary."""
+    def __init__(self, windows):
+        super().__init__(windows)
+        self.search_windows = self.windows.copy()
+        self.frames = {key: [] for key in windows}
+        self.selection = {}
+
+    def observation(self, obs, phase):
+        if phase not in self.frames:
+            return super().observation(obs, phase)
+        from .eye_visibility import rejection, EXPERIMENTAL
+        reason = None
+        pair = None
+        if obs.status != "valid":
+            reason = obs.reason or obs.status
+        else:
+            diag = self.estimator.last_diagnostics
+            eyes = diag.get("eyes", [])
+            # Require both openings during fitting even in one-eye inference mode.
+            if len(eyes) != 2 or any(rejection(eye, EXPERIMENTAL) for eye in eyes):
+                reason = "blink or poor bilateral eye visibility"
+            else:
+                pair = (diag["yaw_deg"], diag["pitch_deg"])
+                if not all(map(math.isfinite, pair)):
+                    reason = "invalid angles"
+                    pair = None
+        self.frames[phase].append((self.seconds, pair, reason))
+        return Observation(reason=f"Five-point calibration: {phase} (unscored)")
+
+    def _select(self, key, center):
+        import numpy as np
+        from bisect import bisect_left
+        start, end = self.search_windows[key]
+        frames = self.frames[key]
+        times = [f[0] for f in frames]
+        best = None
+        # Include the last possible start even for fractional hold times.
+        starts = [start + i/10 for i in range(math.ceil((end-start-2)*10))]
+        for a in starts + [end-2]:
+            b = min(a+2, end)
+            block = frames[bisect_left(times, a):bisect_left(times, b)]
+            good = [(t,*xy) for t,xy,_ in block if xy is not None]
+            required = max(10, math.ceil(.75*len(block)))
+            if len(good) < required:
+                continue
+            data = np.asarray(good)
+            angles = data[:,1:]
+            median = np.median(angles, axis=0)
+            distances = np.linalg.norm(angles-median, axis=1)
+            spread = float(np.percentile(distances, 90))
+            if spread > 6:
+                continue
+            kept = data[distances <= 6]
+            if (len(kept) < required or kept[-1,0]-kept[0,0] < 1.6 or
+                    np.diff(kept[:,0]).max() > .35):
+                continue
+            point = np.median(kept[:,1:], axis=0)
+            if center is not None:
+                dx,dy = point-center
+                if dict(left=-dx, right=dx, up=dy, down=-dy)[key] < 4:
+                    continue
+            drift = np.linalg.norm(np.median(kept[:len(kept)//3,1:], axis=0) -
+                                   np.median(kept[-(len(kept)//3):,1:], axis=0))
+            if drift > 4:
+                continue
+            cost = spread + drift + 6*(1-len(kept)/len(block))
+            if best is None or cost < best[0]:
+                rejected = Counter(reason for _,_,reason in block if reason)
+                if len(good) > len(kept):
+                    rejected["angle outlier"] = len(good)-len(kept)
+                best = (cost, [a,b], kept.tolist(), rejected, point,
+                        dict(spread_p90_deg=spread, drift_deg=float(drift)))
+        if best is None:
+            valid = sum(xy is not None for _,xy,_ in frames)
+            raise ValueError(f"No stable {key} hold in {start:g}-{end:g} s "
+                             f"({valid}/{len(frames)} usable frames). Use Set hold times to include "
+                             "2 steady seconds with both eyes visible. Check target direction.")
+        _, window, samples, rejected, point, stats = best
+        self.windows[key] = window
+        self.samples[key] = samples
+        self.rejections[key] = rejected
+        self.counts[key] = len(samples) + sum(rejected.values())
+        stats["search_frames"] = len(frames)
+        stats["search_rejections"] = dict(Counter(r for _,_,r in frames if r))
+        self.selection[key] = stats
+        return point
+
+    def _fit(self):
+        center = self._select("center", None)
+        for key in self.windows:
+            if key != "center":
+                self._select(key, center)
+        super()._fit()
+        self.frames.clear()
+
+    def report(self):
+        return dict(super().report(), selection_method="stable-two-second-v1",
+                    search_windows_seconds=self.search_windows, selection=self.selection)

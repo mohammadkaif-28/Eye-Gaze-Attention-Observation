@@ -1,0 +1,53 @@
+{
+  "experiment": "mpii-mobilenet-kd-v1",
+  "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+  "selection_rule": "minimum validation mean angular error; fixed experiment, no test-based tuning",
+  "student": {
+    "architecture": "mobilenetv3-small-v1",
+    "epoch": 12,
+    "samples": 3665,
+    "mean_angular_error_deg": 8.335352837348212,
+    "median_angular_error_deg": 7.828747749328613,
+    "p90_angular_error_deg": 14.481609344482422
+  },
+  "baseline": {
+    "run": "resnet18_imagenet",
+    "checkpoint": "/kaggle/working/mpii_runs/resnet18_imagenet/best.pt",
+    "architecture": "resnet18-v1",
+    "epoch": 6,
+    "samples": 3665,
+    "mean_angular_error_deg": 6.208542534080302,
+    "median_angular_error_deg": 5.695123195648193,
+    "p90_angular_error_deg": 11.09047050476074
+  },
+  "student_minus_baseline_validation_deg": 2.12681030326791,
+  "interpretation": "Fresh ImageNet student; fixed alpha, seed, split and hyperparameters. Compare with archived supervised MobileNet and ResNet18. Single seed; runtime versions may differ. Teacher only runs on training batches. Test is not used for selection.",
+  "inference_checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+  "inference_checkpoint_bytes": 6224863,
+  "parameter_count": 1520931,
+  "export_probe_identical": true,
+  "test_comparison": {
+    "student_mean_deg": 8.19863998584924,
+    "archived_resnet18_mean_deg": 7.40448171431143,
+    "student_minus_baseline_deg": 0.7941582715378104,
+    "cpu_latency_comparison": null,
+    "note": "CPU comparison pending on same laptop; GPU timing is not CPU timing.",
+    "supervised_student_mean_deg": 8.318161942266697,
+    "kd_minus_supervised_deg": -0.11952195641745611
+  },
+  "distillation": {
+    "method": "output-vector-cosine-v1",
+    "alpha": 0.25,
+    "teacher_architecture": "resnet18-v1",
+    "teacher_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19"
+  },
+  "supervised_student_validation": {
+    "architecture": "mobilenetv3-small-v1",
+    "epoch": 12,
+    "samples": 3665,
+    "mean_angular_error_deg": 8.356547872833959,
+    "median_angular_error_deg": 7.772107124328613,
+    "p90_angular_error_deg": 14.476063919067382
+  },
+  "kd_minus_supervised_validation_deg": -0.021195035485746416
+}

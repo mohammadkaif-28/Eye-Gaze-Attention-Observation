@@ -1,0 +1,10 @@
+{
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "torch": "2.11.0+cu130",
+  "torchvision": "0.26.0+cu130",
+  "cuda": "13.0",
+  "gpu": "Tesla T4",
+  "gpu_count": 2,
+  "code_manifest_sha256": "51392b7b1f50e3cacade1c825dcf7b0ff64c1f3391a887b1afad87bcc5b46e23"
+}

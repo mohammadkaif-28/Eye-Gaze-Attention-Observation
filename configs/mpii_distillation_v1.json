@@ -1,0 +1,37 @@
+{
+  "experiment": "mpii-mobilenet-kd-v1",
+  "architecture": "mobilenetv3-small-v1",
+  "pretrained": true,
+  "initial_weights": "MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+  "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+  "counts": {
+    "train": 29980,
+    "val": 3665,
+    "test": 2841
+  },
+  "input_profile": "landmarks6-face-v1",
+  "image_size": 128,
+  "epochs": 20,
+  "batch_size": 32,
+  "lr": 0.0001,
+  "patience": 5,
+  "seed": 42,
+  "threads": 2,
+  "workers": 2,
+  "direction_threshold_deg": 15.0,
+  "selection": "minimum validation mean angular error; fixed experiment, no test-based tuning",
+  "training": "Fresh ImageNet student; frozen teacher eval/no_grad. 0.75 ground-truth cosine + 0.25 teacher-vector cosine. Same AdamW, seed, crop and optimization as supervised student; no fine-tuning from supervised checkpoint, AMP, augmentation or scheduler.",
+  "baseline": "docs/results/mpii_20261202/comparison.json",
+  "config_file": "configs/mpii_distillation_v1.json",
+  "inference_name": "mpii_mobilenet_kd_inference.pt",
+  "backup_name": "mpii-distillation-results.zip",
+  "teacher_file": "models/mpii_resnet18.pt",
+  "distillation": {
+    "method": "output-vector-cosine-v1",
+    "alpha": 0.25,
+    "teacher_architecture": "resnet18-v1",
+    "teacher_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19"
+  },
+  "supervised_baseline": "docs/results/mobilenet_20261205/comparison.json",
+  "supervised_test": "docs/results/mobilenet_20261205/test_metrics.json"
+}

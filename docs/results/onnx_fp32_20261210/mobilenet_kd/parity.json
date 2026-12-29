@@ -1,0 +1,95 @@
+{
+  "schema": "onnx-fp32-parity-v1",
+  "created_utc": "2026-12-10T11:30:24.550658+00:00",
+  "protocol": {
+    "protocol": "mpii-onnx-fp32-v1",
+    "opset": 18,
+    "input_shape": [
+      1,
+      3,
+      128,
+      128
+    ],
+    "threads": 2,
+    "warmup": 30,
+    "repeats": 3,
+    "vector_atol": 1e-05,
+    "vector_rtol": 0.0001,
+    "max_prediction_angle_deg": 0.01,
+    "max_mean_error_delta_deg": 0.001,
+    "max_direction_disagreements": 0,
+    "notes": "Frozen numerical conversion gates, not an acceptable accuracy loss for model replacement. Test only verifies conversion; no training or test-based tuning. Static batch 1 FP32 CPU; model-forward timing only."
+  },
+  "baseline_protocol": {
+    "protocol": "mpii-kd-cpu-v1",
+    "architecture": "mobilenetv3-small-v1",
+    "checkpoint_sha256": "bc43c5338df199ac36ba880014953383cf36bb78a5736e52c13e0be3c1e71422",
+    "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+    "input_profile": "landmarks6-face-v1",
+    "test_subjects": [
+      "p13",
+      "p14"
+    ],
+    "test_samples": 2841,
+    "reference_test_mean_angular_error_deg": 8.19863998584924,
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "opencv_threads": 1,
+    "batch_size": 1,
+    "warmup_forwards": 30,
+    "repeats": 3,
+    "dataset_direction_threshold_deg": 15.0,
+    "video_sha256": "f955348e7e101462ccaef2cd3bf7d36680f8a9447a28630aabe99816fcc8ed03",
+    "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "video_alias": "development-recording-88s",
+    "video_direction_threshold_deg": 10.0,
+    "eye_visibility": "trained-aperture-v1-experimental",
+    "recorded_calibration_seconds": [
+      0.0,
+      5.0
+    ],
+    "notes": "Frozen existing model and development-video settings. CPU timing protocol, not new training, model selection, official MPII LOPO or Raspberry Pi evidence. OpenCV and interop thread counts are explicitly fixed for this benchmark."
+  },
+  "parity": {
+    "passed": true,
+    "gates": {
+      "component_allclose": true,
+      "unit_vectors": true,
+      "prediction_angle": true,
+      "mean_error_delta": true,
+      "direction_agreement": true
+    },
+    "samples": 2841,
+    "max_absolute_component_difference": 2.1457672119140625e-06,
+    "max_prediction_angle_deg": 0.0001388137594513629,
+    "mean_prediction_angle_deg": 2.5336273728234197e-05,
+    "pytorch_mean_angular_error_deg": 8.198637541021712,
+    "onnx_mean_angular_error_deg": 8.198637744710396,
+    "mean_error_delta_deg": 2.036886836975782e-07,
+    "direction_disagreements": 0,
+    "direction_disagreement_indices": [],
+    "angular_method": "float64 normalized atan2(cross norm, dot) for both runtimes; archived metrics used FP32 acos",
+    "pytorch_archived_style_mean_deg": 8.198638916015625,
+    "archived_baseline_reproduced": true
+  },
+  "onnx_sha256": "dfbb5e2a7695efaecdf2fd25ce067137c78d5e9b55fabd45b2d6f01b0cd8a4c0",
+  "onnx_bytes": 6422734,
+  "checkpoint_bytes": 6224863,
+  "inputs_sha256": "6066bfbf26e1790f58e854d88ff3b97027edbbf015fd7715fa11236f482c610a",
+  "inputs_bytes": 558563328,
+  "test_image_content_sha256": "213490b729eabbf1ce60af2a6283055459b422dee14d0a13d2beadcfe16b70c4",
+  "packages": {
+    "torch": "2.15.0",
+    "torchvision": "0.29.2",
+    "numpy": "2.5.5",
+    "Pillow": "12.3.0",
+    "onnx": "1.23.2",
+    "onnxscript": "0.7.2",
+    "onnxruntime": "1.32.0"
+  },
+  "source_sha256": {
+    "scripts/onnx_experiment.py": "8b227a49348beccd70e87fa8f86a0c05f845c9383592c4d9e6637106d93e6739",
+    "gaze/learning.py": "e43b09774969b50a9210481f25b4e8217ac90ba54d540cf87e9a3e2f948be1d8",
+    "scripts/train.py": "e0b922de6b14c0ce3beb98076de76d7057d514a2359a849eafcb249917c80409"
+  }
+}

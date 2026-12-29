@@ -1,0 +1,34 @@
+{
+  "dataset": "RT-GENE",
+  "session": "s012",
+  "subject": "s012",
+  "annotation_rows": 1220,
+  "attempted": 1220,
+  "accepted": 1220,
+  "rejected": 0,
+  "rejection_reasons": {},
+  "source_dimensions": {
+    "224x224": 1220
+  },
+  "archive_md5": "106bccc117f4664383916420cd594303",
+  "face_asset_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "input_profile": "landmarks6-face-v1",
+  "source_variant": "inpainted/face_after_inpainting",
+  "coordinates": "gaze360",
+  "image_size": 128,
+  "label_conversion": "[phi,theta] radians -> [cos(theta)*sin(phi), sin(theta), -cos(theta)*cos(phi)]",
+  "detector_mode": "MediaPipe IMAGE; same six landmark indices and crop geometry as GUI; no temporal tracking",
+  "normalization": "Axis-aligned crop, INTER_AREA 128x128, JPEG quality 95; RGB/ImageNet normalization in training loader",
+  "sampled": false,
+  "training_ready": false,
+  "accuracy": null,
+  "limitations": "Single-session staging only; no split or dataset.json completion marker. Inpainting artifacts and crop filtering can bias coverage; not official RT-GENE preprocessing or benchmark.",
+  "source_reference": "https://zenodo.org/records/2529036",
+  "verification_scope": "Actual s012 preparation only; no gaze-model training or full-collection Kaggle execution",
+  "automated_verification": {
+    "tests_passed": 52,
+    "tests_failed": 0,
+    "seconds": 3.344,
+    "scope": "Entire suite, including 10 new RT-GENE checks; full Kaggle execution pending"
+  }
+}

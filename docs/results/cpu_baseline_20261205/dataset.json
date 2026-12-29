@@ -1,0 +1,246 @@
+{
+  "schema": "cpu-benchmark-v1",
+  "mode": "dataset",
+  "created_utc": "2026-12-05T09:56:23.014049+00:00",
+  "protocol": {
+    "protocol": "mpii-cpu-baseline-v1",
+    "architecture": "resnet18-v1",
+    "checkpoint_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+    "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+    "input_profile": "landmarks6-face-v1",
+    "test_subjects": [
+      "p13",
+      "p14"
+    ],
+    "test_samples": 2841,
+    "reference_test_mean_angular_error_deg": 7.40448171431143,
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "opencv_threads": 1,
+    "batch_size": 1,
+    "warmup_forwards": 30,
+    "repeats": 3,
+    "dataset_direction_threshold_deg": 15.0,
+    "video_sha256": "f955348e7e101462ccaef2cd3bf7d36680f8a9447a28630aabe99816fcc8ed03",
+    "face_model_sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "video_alias": "development-recording-88s",
+    "video_direction_threshold_deg": 10.0,
+    "eye_visibility": "trained-aperture-v1-experimental",
+    "recorded_calibration_seconds": [
+      0.0,
+      5.0
+    ],
+    "notes": "Frozen existing model and development-video settings. CPU timing protocol, not new training, model selection, official MPII LOPO or Raspberry Pi evidence. OpenCV and interop thread counts are explicitly fixed for this benchmark."
+  },
+  "protocol_sha256": "04590592c6c5edc5ae9a31418b1f6fa0ec7e2a7d32581b67b07f3a805832f9f5",
+  "checkpoint_sha256": "97bd6ae6c1d66521a140f4798f56379bdd1fa5c93a3d2b3ced8c6087fa52dd19",
+  "checkpoint_file_bytes": 44794827,
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu": "AMD Ryzen 7 5825U with Radeon Graphics",
+    "logical_cpus": 16,
+    "python": "3.12.10",
+    "packages": {
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "numpy": "2.5.5",
+      "Pillow": "12.3.0"
+    },
+    "torch_threads": 2,
+    "torch_interop_threads": 1,
+    "device": "cpu",
+    "precision": "float32",
+    "batch_size": 1,
+    "power_and_background_load": "Uncontrolled local machine; repeat on target hardware"
+  },
+  "memory_before_workload": {
+    "current_rss_bytes": 205365248,
+    "process_lifetime_peak_rss_bytes": 205365248,
+    "source": "Windows GetProcessMemoryInfo / PeakWorkingSetSize"
+  },
+  "memory_after_workload": {
+    "current_rss_bytes": 123199488,
+    "process_lifetime_peak_rss_bytes": 415297536,
+    "source": "Windows GetProcessMemoryInfo / PeakWorkingSetSize"
+  },
+  "memory_scope": "Fresh CLI process lifetime OS peak RSS, including imports, checkpoint load, metadata and benchmark overhead; not model-only memory or full GUI RAM.",
+  "source_sha256": {
+    "scripts/benchmark_cpu.py": "e9e3f992cbf737adf09838b643a9b996a22c860296c1e421d5daa69f70529090",
+    "gaze/__init__.py": "7cea04637a64b515f4e87abc46360ff9c2e883011804f90b2b757970ced8c93f",
+    "gaze/calibration.py": "cf1d5eb17b37fff47267a755c621a6967763cdb54cd7c737c8828b5de94575b4",
+    "gaze/core.py": "6b946f3b59bc72d158aa258c491d43e70b0c5f3e9ded1a2377cea3881871c72f",
+    "gaze/eye_visibility.py": "ef31ffdd9ee1d2149bfcb1ec4a449f476a95605d9b747095936d298931ddcfec",
+    "gaze/learning.py": "68f7e2eb073cb4fea516ef639c5c98a2f7a5e653c4a712f921085072656aa30e",
+    "gaze/preprocessing.py": "3236fee8ccb24e08739fbea03feacf6b57dea30dd2ac3b1ad1d0ef321af8447b",
+    "gaze/rtgene.py": "6f6af59b2db0b4db967e58a64aaddb29cbdef75843c282cf915a4d3992240f3a",
+    "gaze/storage.py": "91a0d9fc9388ec4ff5d084c2210437255acdd8d356c14c4aee417e0c9c4320c1",
+    "gaze/ui.py": "0a89fdfac28c9ab24aa8383a51ade5e004a3cd9ece12f91184f9a40459788ca0",
+    "gaze/video.py": "5864f029cd232446c1d93553a09f0a0107c24904ec3d8dba7b2f2da2c75a1a80",
+    "gaze/vision.py": "b7a70aa67eb863b9a32fc4dd1b926acddec51f4b87dc1fc0f9bb02bbef44d37b",
+    "scripts/train.py": "e0bab067f35a98f46631c02ddb36c00d4e1bcaf5771ff50822653aef152cda88"
+  },
+  "result": {
+    "dataset_metadata": {
+      "dataset": "MPIIFaceGaze",
+      "coordinates": "gaze360",
+      "input_profile": "landmarks6-face-v1",
+      "image_size": 128,
+      "protocol": {
+        "protocol": "project-holdout-v1-not-official-LOPO",
+        "train": [
+          "p00",
+          "p01",
+          "p02",
+          "p03",
+          "p04",
+          "p05",
+          "p06",
+          "p07",
+          "p08",
+          "p09",
+          "p10"
+        ],
+        "val": [
+          "p11",
+          "p12"
+        ],
+        "test": [
+          "p13",
+          "p14"
+        ]
+      },
+      "smoke_test_only": false
+    },
+    "dataset_fingerprint": "82357f29294cead5b56282acd4073e338aedad79ecddf0c3f99121eaf153db90",
+    "test_image_content_sha256": "213490b729eabbf1ce60af2a6283055459b422dee14d0a13d2beadcfe16b70c4",
+    "test_subjects": [
+      "p13",
+      "p14"
+    ],
+    "accuracy": {
+      "samples": 2841,
+      "mean_angular_error_deg": 7.404477709554862,
+      "median_angular_error_deg": 6.9163079261779785,
+      "p90_angular_error_deg": 12.887222290039062,
+      "difference_from_archived_mean_deg": -4.004756568143364e-06,
+      "per_subject": {
+        "p13": {
+          "samples": 1387,
+          "mean_angular_error_deg": 5.298872783790841
+        },
+        "p14": {
+          "samples": 1454,
+          "mean_angular_error_deg": 9.413056823746539
+        }
+      },
+      "direction_labels": [
+        "left",
+        "right",
+        "up",
+        "down",
+        "towards camera",
+        "indeterminate"
+      ],
+      "confusion_matrix_true_rows_predicted_columns": [
+        [
+          166,
+          0,
+          0,
+          213,
+          186,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          16,
+          0,
+          0,
+          729,
+          171,
+          0
+        ],
+        [
+          17,
+          38,
+          0,
+          330,
+          970,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "direction_threshold_deg": 15.0
+    },
+    "forward_latency": {
+      "calls": 8523,
+      "total_seconds": 211.1028555,
+      "mean_ms": 24.768609116508273,
+      "median_ms": 24.4627,
+      "p90_ms": 29.613960000000002,
+      "p95_ms": 32.02684,
+      "serial_calls_per_second": 40.373684097323824
+    },
+    "repeat_latency": [
+      {
+        "calls": 2841,
+        "total_seconds": 70.248127,
+        "mean_ms": 24.726549454417455,
+        "median_ms": 24.4973,
+        "p90_ms": 29.4952,
+        "p95_ms": 31.5052,
+        "serial_calls_per_second": 40.442359409810315
+      },
+      {
+        "calls": 2841,
+        "total_seconds": 68.483504,
+        "mean_ms": 24.105422034494897,
+        "median_ms": 24.2478,
+        "p90_ms": 28.7462,
+        "p95_ms": 30.3268,
+        "serial_calls_per_second": 41.484442735289946
+      },
+      {
+        "calls": 2841,
+        "total_seconds": 72.37122450000001,
+        "mean_ms": 25.473855860612463,
+        "median_ms": 24.6127,
+        "p90_ms": 30.8253,
+        "p95_ms": 34.2127,
+        "serial_calls_per_second": 39.255933827677595
+      }
+    ],
+    "parameter_count": 11178051,
+    "parameter_bytes": 44712204,
+    "model_load_seconds": 0.4047380999991219,
+    "warmup_forwards": 30,
+    "timing_scope": "Warmed CPU forward only, batch 1; no image I/O, transforms, detection or display. Every test image in manifest order, three passes. Accuracy evaluated on first pass only; no test-based tuning."
+  },
+  "limitations": [
+    "Laptop/host CPU only; no Raspberry Pi measurement.",
+    "Full live GUI FPS and GUI RAM remain unmeasured.",
+    "Single machine session; power, temperature and competing applications are not controlled."
+  ]
+}

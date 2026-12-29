@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import mediapipe as mp
 from .core import Observation
-from .eye_visibility import CONSERVATIVE, EXPERIMENTAL, POLICIES, eye_geometry, rejection, policy_metadata
+from .eye_visibility import CONSERVATIVE, ONE_EYE, POLICIES, eye_geometry, rejection, policy_metadata
 
 
 def classify(horizontal, vertical):
@@ -19,7 +19,7 @@ class Estimator:
     def __init__(self, model, checkpoint=None, input_profile=None, threshold=15, eye_visibility=CONSERVATIVE):
         if eye_visibility not in POLICIES:
             raise ValueError("Unknown eye visibility policy")
-        if eye_visibility == EXPERIMENTAL and not checkpoint:
+        if eye_visibility != CONSERVATIVE and not checkpoint:
             raise ValueError("Experimental eye visibility requires a trained gaze checkpoint")
         self.eye_visibility = eye_visibility
         if not Path(model).is_file():
@@ -56,7 +56,7 @@ class Estimator:
     def model_metadata(self):
         if self.predictor is None:
             return {}
-        return dict(input_profile=self.predictor.input_profile,
+        return dict(gaze_runtime=self.predictor.runtime, input_profile=self.predictor.input_profile,
                     architecture=self.predictor.metadata["architecture"],
                     direction_threshold_deg=self.predictor.threshold,
                     center_yaw_pitch_deg=self.predictor.center.tolist() if self.predictor.center is not None else None,
@@ -70,7 +70,7 @@ class Estimator:
         d = self.last_diagnostics
         eyes = d.get("eyes", [])
         eye_text = " | eye aperture " + "/".join(f"{v['aperture_px']:.1f}px" for v in eyes) if eyes else ""
-        if self.eye_visibility == EXPERIMENTAL:
+        if self.eye_visibility != CONSERVATIVE:
             state += " | EXPERIMENTAL eye visibility"
         if "yaw_deg" not in d:
             return state + " | no angle estimate for this frame" + eye_text
@@ -132,6 +132,8 @@ class Estimator:
             self.last_diagnostics["eyes"].append(metrics)
             reason = rejection(metrics, self.eye_visibility)
             if reason:
+                if self.eye_visibility == ONE_EYE and metrics["width_px"] >= 12:
+                    continue
                 return Observation(reason=reason), annotated
             ex = axis/width
             ey = np.array([-ex[1], ex[0]])
@@ -147,6 +149,8 @@ class Estimator:
             if crop.size and (crop > 248).mean() > .2:
                 return Observation(status="low confidence", reason="eye saturation / possible glare; review"), annotated
             ratios.append((rx, ry))
+        if not ratios:
+            return Observation(reason="neither eye meets minimum opening"), annotated
         if use_iris and np.linalg.norm(np.subtract(*ratios)) > .35:
             return Observation(status="low confidence", reason="inconsistent eye estimates"), annotated
         # Generic face points in camera convention: x right, y down, z into face.
@@ -208,7 +212,7 @@ class Estimator:
             if direction == "indeterminate":
                 return Observation(reason="trained gaze points outside observable frontal region"), annotated
             reason = "trained model; tracking quality is not model confidence"
-            if self.eye_visibility == EXPERIMENTAL:
+            if self.eye_visibility != CONSERVATIVE:
                 reason += "; experimental eye visibility"
                 # Partial aperture is usable only experimentally, not high quality.
                 if min(v["opening_ratio"] for v in self.last_diagnostics["eyes"]) < .14:

@@ -1,0 +1,14 @@
+{
+  "protocol": "mpii-onnx-fp32-v1",
+  "opset": 18,
+  "input_shape": [1, 3, 128, 128],
+  "threads": 2,
+  "warmup": 30,
+  "repeats": 3,
+  "vector_atol": 0.00001,
+  "vector_rtol": 0.0001,
+  "max_prediction_angle_deg": 0.01,
+  "max_mean_error_delta_deg": 0.001,
+  "max_direction_disagreements": 0,
+  "notes": "Frozen numerical conversion gates, not an acceptable accuracy loss for model replacement. Test only verifies conversion; no training or test-based tuning. Static batch 1 FP32 CPU; model-forward timing only."
+}
